@@ -33,6 +33,34 @@ internal static class ExeIdentity {
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
     static extern bool EndUpdateResource(IntPtr update, bool discard);
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct PropertyKey { public Guid format; public uint id; }
+    [StructLayout(LayoutKind.Explicit, Size=24)]
+    struct PropertyValue {
+        [FieldOffset(0)] public ushort type;
+        [FieldOffset(8)] public IntPtr text;
+    }
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore {
+        void GetCount(out uint count);
+        void GetAt(uint index,out PropertyKey key);
+        void GetValue(ref PropertyKey key,out PropertyValue value);
+        void SetValue(ref PropertyKey key,ref PropertyValue value);
+        void Commit();
+    }
+    [DllImport("shell32.dll", CharSet=CharSet.Unicode)]
+    static extern int SHGetPropertyStoreFromParsingName(string file,IntPtr binding,uint flags,ref Guid iid,out IPropertyStore store);
+
+    internal static void SetShortcutAppId(string file,string appId) {
+        Guid iid=typeof(IPropertyStore).GUID;
+        IPropertyStore store;
+        Marshal.ThrowExceptionForHR(SHGetPropertyStoreFromParsingName(file,IntPtr.Zero,2,ref iid,out store));
+        var key=new PropertyKey {format=new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"),id=5};
+        var value=new PropertyValue {type=31,text=Marshal.StringToCoTaskMemUni(appId)};
+        try { store.SetValue(ref key,ref value); store.Commit(); }
+        finally { Marshal.FreeCoTaskMem(value.text); Marshal.ReleaseComObject(store); }
+    }
+
     static void Enumerate(IntPtr module, int resourceType, Action<IntPtr,IntPtr,ushort> action) {
         Exception error = null;
         EnumResourceNames(module,(IntPtr)resourceType,(loaded,type,name,_)=>{

@@ -16,6 +16,10 @@ class LauncherTests {
         Check(rejected,what);
     }
     static void Main(string[] args) {
+        if (args.Length==3 && args[0]=="--shortcut-app-id") {
+            ExeIdentity.SetShortcutAppId(args[1],args[2]);
+            return;
+        }
         if (args.Length==3 && args[0]=="--brand") {
             var launcher=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"MuseLauncher.exe");
             ExeIdentity.Copy(args[1],args[2],launcher);

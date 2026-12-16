@@ -176,7 +176,7 @@ internal sealed class Installer {
         }
     }
 
-    internal void Start(Release release, bool mcp) {
+    internal void Start(Release release, bool mcp, string workbench) {
         string runtime = RuntimeDir(release);
         string exe = Path.Combine(runtime,"Muse.exe");
         progress("Preparando a janela do Muse…",-1);
@@ -185,10 +185,12 @@ internal sealed class Installer {
         start.UseShellExecute = false;
         start.WorkingDirectory = AppDir(release);
         start.EnvironmentVariables.Remove("ELECTRON_RUN_AS_NODE");
+        start.EnvironmentVariables.Remove("MUSE_WORKBENCH_ROOT");
+        if (workbench != null) start.EnvironmentVariables["MUSE_WORKBENCH_ROOT"] = workbench;
         Process.Start(start);
     }
 
-    internal void InstallShortcut() {
+    internal void InstallShortcut(string workbench) {
         string self = Application.ExecutablePath;
         string target = Path.Combine(Root,"MuseLauncher.exe");
         if (!String.Equals(self,target,StringComparison.OrdinalIgnoreCase)) {
@@ -196,6 +198,10 @@ internal sealed class Installer {
             File.Copy(self,copy);
             if (File.Exists(target)) File.Replace(copy,target,null);
             else File.Move(copy,target);
+        }
+        if (workbench != null) {
+            File.WriteAllText(Path.Combine(workbench,"data","desktop","use-github-launcher"),"1");
+            return;
         }
         string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         if (!Directory.Exists(desktop)) return;
@@ -208,6 +214,7 @@ internal sealed class Installer {
         shortcut.Description = "Verificar atualizações e abrir o Muse";
         shortcut.IconLocation = target+",0";
         shortcut.Save();
+        ExeIdentity.SetShortcutAppId(link,"EmpresarialWeb.Muse.Windows");
     }
 }
 
@@ -221,10 +228,14 @@ internal sealed class Launcher : Form {
     int hover;
     Point? drag;
     readonly bool mcp;
+    readonly int parentPid;
+    readonly string workbench;
     readonly Installer installer;
 
-    Launcher(bool useMcp) {
+    Launcher(bool useMcp, int waitFor, string workbenchRoot) {
         mcp = useMcp;
+        parentPid = waitFor;
+        workbench = workbenchRoot;
         installer = new Installer(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MuseWindows"),ShowProgress);
         AutoScaleMode=AutoScaleMode.None;
         Text = "Muse Windows · Empresarial Web";
@@ -277,6 +288,15 @@ internal sealed class Launcher : Form {
         try {
             Release release;
             bool offline = false;
+            if (parentPid > 0) {
+                ShowProgress("Aguardando o Muse salvar a sessão…",-1);
+                await Task.Run(() => {
+                    try {
+                        using(var parent=Process.GetProcessById(parentPid))
+                            if (!parent.WaitForExit(20000)) throw new IOException("O Muse ainda está encerrando. Tente novamente.");
+                    } catch (ArgumentException) { }
+                });
+            }
             try { release = await Task.Run(()=>installer.Update()); }
             catch (Exception error) {
                 release = installer.Installed();
@@ -292,8 +312,8 @@ internal sealed class Launcher : Form {
             ShowProgress("Abrindo o Muse…",100);
             await Task.Delay(Math.Max(320,2100-(int)elapsed.ElapsedMilliseconds));
             if (IsDisposed) return;
-            try { installer.InstallShortcut(); } catch (Exception) { /* O app também funciona pelo download original. */ }
-            installer.Start(release,mcp);
+            try { installer.InstallShortcut(workbench); } catch (Exception) { /* O app também funciona pelo download original. */ }
+            installer.Start(release,mcp,workbench);
         } catch (Exception e) {
             MessageBox.Show(this,"Não foi possível iniciar o Muse. Confira sua conexão e tente novamente.\n\n"+e.Message,
                 Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
@@ -307,7 +327,20 @@ internal sealed class Launcher : Form {
         if (!Environment.Is64BitOperatingSystem) { MessageBox.Show("O Muse Windows requer Windows de 64 bits."); return; }
         using (var mutex=new Mutex(false,@"Local\MuseWindowsLauncher-v1")) {
             try { if (!mutex.WaitOne(0)) return; } catch (AbandonedMutexException) {}
-            try { Application.Run(new Launcher(Array.IndexOf(args,"--mcp")>=0)); }
+            try {
+                int wait = 0;
+                int waitIndex = Array.IndexOf(args,"--wait-for");
+                if (waitIndex >= 0 && waitIndex + 1 < args.Length) Int32.TryParse(args[waitIndex+1],out wait);
+                string workbench = null;
+                int rootIndex = Array.IndexOf(args,"--workbench");
+                if (rootIndex >= 0 && rootIndex + 1 < args.Length) {
+                    string candidate = Path.GetFullPath(args[rootIndex+1]);
+                    if (Directory.Exists(Path.Combine(candidate,"data","desktop")) &&
+                        File.Exists(Path.Combine(candidate,"MuseWindows.exe"))) workbench=candidate;
+                    else { MessageBox.Show("O perfil local do Muse não foi encontrado."); return; }
+                }
+                Application.Run(new Launcher(Array.IndexOf(args,"--mcp")>=0,wait,workbench));
+            }
             finally { mutex.ReleaseMutex(); }
         }
     }

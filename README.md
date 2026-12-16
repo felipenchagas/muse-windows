@@ -18,6 +18,8 @@ Cliente independente do Muse para Windows. O acesso ao serviço e o login depend
 
 A cada abertura, o launcher consulta a versão publicada no GitHub. Se o Muse estiver rodando, escolha **Sair do Muse** na bandeja e abra novamente pelo atalho para usar a versão nova. O launcher instala o aplicativo em pastas versionadas e mantém o perfil em `%LOCALAPPDATA%\MuseWindows\profile`. Se o GitHub estiver fora do ar, ele tenta abrir a versão já instalada. O chat continua dependendo da internet.
 
+No chat, a seta na barra lateral também busca versões novas. Ao encontrar uma versão, ela mostra a etiqueta amarela **Atualização disponível**. Clique na seta para baixar o launcher dessa versão, atualizar e reabrir o Muse.
+
 **Auto-compartilhar** começa desligado. Ao ativá-lo, você autoriza a aprovação automática dos avisos reconhecidos de compartilhamento de informações com sites e publicação de Reels no Instagram. Deixe desligado se quiser confirmar cada pedido.
 
 ## Integração opcional com MCP
@@ -30,7 +32,7 @@ Para um cliente MCP via stdio, use Node.js com o arquivo `muse-mcp-server.cjs` d
 
 O repositório inclui o código da janela de chat, o launcher, testes e a receita de publicação. Um push na branch `main` com alterações em `app/`, `launcher/`, `runtime.json`, no script de build ou no workflow inicia a publicação automática. A execução manual também está disponível em **Actions → Publicar Muse Windows**. Cada execução usa uma versão 1.0.N. O mantenedor deve proteger o acesso de escrita ao repositório, que é a fonte de confiança das atualizações.
 
-O launcher confere os hashes SHA-256 do app e do Electron antes de ativar os arquivos. O manifesto e o pacote vêm da mesma conta no GitHub. O hash detecta transferência corrompida, sem oferecer uma assinatura independente. Mudanças no próprio launcher exigem baixar o novo executável pelo mesmo link. O aplicativo e o runtime são atualizados automaticamente.
+O launcher confere os hashes SHA-256 do app e do Electron antes de ativar os arquivos. O botão de atualização também valida o hash do launcher. O manifesto e os pacotes vêm da mesma conta no GitHub. O hash detecta transferência corrompida, sem oferecer uma assinatura independente.
 
 Para reproduzir o build em Windows x64 use .NET Framework 4.8, PowerShell 7 e Node.js 22 ou superior. Na raiz do projeto, execute `./scripts/build.ps1 -Version 1.0.1`. Os arquivos ficam em `dist/`. Execute `./dist/LauncherTests.exe --online` para verificar a versão pública em pasta temporária, sem abrir a sessão. O teste baixa o Electron.
 

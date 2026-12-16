@@ -15,7 +15,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o launcher.' }
 $runtime=Get-Content -LiteralPath runtime.json -Raw | ConvertFrom-Json
 $pkg=Get-Content -LiteralPath app/package.json -Raw | ConvertFrom-Json
 $pkg.version=$Version
-$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css','muse-globe.cjs','muse-land.bin')
+$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css','muse-globe.cjs','muse-land.bin','muse-updater.cjs','update-preload.cjs')
 foreach ($file in $files) {
     if ($file.EndsWith('.cjs')) {
         node --check (Join-Path 'app' $file)
@@ -35,6 +35,7 @@ try {
 } finally { $zip.Dispose() }
 $manifest=[ordered]@{
     version=$Version
+    launcherSha256=(Get-FileHash -LiteralPath (Join-Path $out 'MuseLauncher.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
     appSha256=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
     electron=$runtime.version
     electronSha256=$runtime.sha256
@@ -44,6 +45,6 @@ $manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'manifest.
 if ($LASTEXITCODE -ne 0) {throw 'Falha ao compilar os testes.'}
 & "$out\LauncherTests.exe"
 if ($LASTEXITCODE -ne 0) {throw 'Falha nos testes do launcher.'}
-node --test tests/chat.cjs
+node --test tests/chat.cjs tests/updater.cjs
 if ($LASTEXITCODE -ne 0) {throw 'Falha nos testes do chat.'}
 Get-ChildItem -LiteralPath $out | Select-Object Name,Length

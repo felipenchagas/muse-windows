@@ -1,16 +1,19 @@
-const { app, BrowserWindow, dialog, Menu, nativeTheme, screen, Tray } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, screen, Tray } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { MuseAuth, webPreferences } = require('./muse-auth.cjs');
+const { MuseUpdater } = require('./muse-updater.cjs');
 
-const root = path.join(process.env.LOCALAPPDATA,'MuseWindows','profile');
+const workbench = process.env.MUSE_WORKBENCH_ROOT && path.resolve(process.env.MUSE_WORKBENCH_ROOT);
+const root = workbench || path.join(process.env.LOCALAPPDATA, 'MuseWindows', 'profile');
+const bridgePort = workbench ? 47891 : 47892;
 const build = require('./package.json').version;
 app.setPath('userData',path.join(root,'data/desktop'));
 app.setPath('sessionData',path.join(root,'data/browser'));
-const appId = 'Muse.Windows.Community';
-app.setAppUserModelId(appId);
+const appId = workbench ? 'EmpresarialWeb.Muse.Workbench' : 'EmpresarialWeb.Muse.Windows';
 app.setName?.('Muse Windows');
+app.setAppUserModelId(appId);
 const icon = path.join(__dirname, 'muse-icon.ico');
 
 const settingsFile = path.join(root,'data/desktop/settings.json');
@@ -39,18 +42,18 @@ function hideToTray() {
 // The chat is the BrowserWindow itself. MCP requests never mount or switch views.
 function startBridge(cloud) {
   const wc = win.webContents;
-  const key = require('node:crypto').randomBytes(32).toString('hex');
+  const key = workbench ? null : require('node:crypto').randomBytes(32).toString('hex');
   fs.mkdirSync(root,{recursive:true});
-  fs.writeFileSync(path.join(root,'mcp.key'),key,{mode:0o600});
+  if (key) fs.writeFileSync(path.join(root,'mcp.key'),key,{mode:0o600});
   const server = http.createServer(async (req,res) => {
-    if (req.headers.origin || req.headers.host !== '127.0.0.1:47892' || req.headers.authorization !== 'Bearer ' + key) {
+    if (key && (req.headers.origin || req.headers.host !== '127.0.0.1:47892' || req.headers.authorization !== 'Bearer ' + key)) {
       res.writeHead(403); res.end(); return;
     }
     res.setHeader('Content-Type','application/json; charset=utf-8');
     res.setHeader('Cache-Control','no-store');
     try {
       if (closing || wc.isDestroyed()) throw Error('O Muse está fechando.');
-      const url = new URL(req.url || '/', 'http://127.0.0.1:47892');
+      const url = new URL(req.url || '/', 'http://127.0.0.1:' + bridgePort);
       if (req.method === 'GET' && url.pathname === '/status') {
         res.end(JSON.stringify({ok:true, version:build, url:wc.getURL(), mode:'cloud', layout:'chat-only', loading:wc.isLoadingMainFrame()}));
         return;
@@ -85,7 +88,7 @@ function startBridge(cloud) {
     }
   });
   server.on('error', err => console.error('MCP local indisponível',err.code));
-  server.listen(47892,'127.0.0.1');
+  server.listen(bridgePort,'127.0.0.1');
   return server;
 }
 
@@ -96,9 +99,10 @@ async function start() {
   win = new BrowserWindow({
     width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
     title:'Muse Windows  '+build+'  ·  Empresarial Web',icon,backgroundColor:'#090f22',
-    webPreferences:{...webPreferences}
+    webPreferences:{...webPreferences, preload:path.join(__dirname, 'update-preload.cjs')}
   });
-  const launcher = path.join(root, '..', 'MuseLauncher.exe');
+  const launcher = workbench ? path.join(workbench, 'MuseWindows.exe') : path.join(root, '..', 'MuseLauncher.exe');
+  win.setIcon(icon);
   win.setAppDetails({
     appId,
     appIconPath: icon,
@@ -125,14 +129,25 @@ async function start() {
     }
   }
   win.on('page-title-updated', event => event.preventDefault());
-  const cloud = new MuseAuth(win,saveShare);
+  const cloud = new MuseAuth(win,saveShare,root);
   cloud.share.set(Boolean(prefs.autoShare));
-  const bridge = process.argv.includes('--mcp') ? startBridge(cloud) : null;
+  const mcp = Boolean(workbench) || process.argv.includes('--mcp');
+  const bridge = mcp ? startBridge(cloud) : null;
+  const updater = new MuseUpdater({ win, app, version: build, workbench, mcp });
+  if (ipcMain) {
+    ipcMain.on('muse-update:click', event => {
+      if (event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame &&
+          event.senderFrame.url.startsWith('https://muse.ai/')) updater.click();
+    });
+    win.webContents.on('did-finish-load', () => updater.render());
+    updater.start();
+  }
   win.on('close', event => {
     event.preventDefault();
     if (tray && !quitting) { hideToTray(); return; }
     if (closing) return;
     closing = true;
+    updater.stop();
     tray?.destroy();
     tray = null;
     bridge?.close();

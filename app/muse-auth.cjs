@@ -18,8 +18,9 @@ function trusted(url) {
 }
 
 class MuseAuth {
-  constructor(owner, onShareChange) {
+  constructor(owner, onShareChange, profileRoot) {
     this.owner = owner;
+    this.profileRoot = profileRoot;
     this.popups = new Set();
     const wc = owner.webContents;
     this.attach(wc);
@@ -41,7 +42,7 @@ class MuseAuth {
 
   logShare(event, data = {}) {
     try {
-      const file = path.join(process.env.LOCALAPPDATA,'MuseWindows','profile','data','desktop','auto-share.log');
+      const file = path.join(this.profileRoot, 'data', 'desktop', 'auto-share.log');
       fs.mkdirSync(path.dirname(file), {recursive:true});
       fs.appendFileSync(file,JSON.stringify({at:new Date().toISOString(),event,...data})+'\n');
     } catch {}

@@ -16,6 +16,8 @@
 !app/muse-theme.css
 !app/muse-globe.cjs
 !app/muse-land.bin
+!app/muse-updater.cjs
+!app/update-preload.cjs
 !app/package.json
 !launcher/
 !launcher/MuseLauncher.cs
@@ -28,6 +30,7 @@
 !tests/
 !tests/LauncherTests.cs
 !tests/chat.cjs
+!tests/updater.cjs
 !.github/
 !.github/workflows/
 !.github/workflows/release.yml
