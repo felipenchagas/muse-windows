@@ -16,10 +16,10 @@ internal sealed class Backdrop : IDisposable {
     readonly List<V> land = new List<V>();
     readonly Brush[] inks = new Brush[64];
     double yaw;
-    static readonly double tilt=12*Rad, roll=-13*Rad;
+    static readonly double tilt=5*Rad, roll=-13*Rad;
     static readonly double ct=Math.Cos(tilt),st=Math.Sin(tilt),cr=Math.Cos(roll),sr=Math.Sin(roll);
     readonly V[] cities = {
-        Globe(-23.55,-46.63),Globe(43.65,-79.38),Globe(38.72,-9.14),
+        Globe(-25.43,-49.27),Globe(43.65,-79.38),Globe(38.72,-9.14),
         Globe(51.51,-.12),Globe(19.43,-99.13),Globe(-33.92,18.42),Globe(-34.61,-58.38),
         Globe(35.68,139.69),Globe(1.35,103.82),Globe(-33.87,151.21),Globe(25.20,55.27)
     };
@@ -172,13 +172,13 @@ internal sealed class Backdrop : IDisposable {
             using(var p=new Pen(C(0x62eaff,(int)(180*(1-wave))),1.25f))g.DrawEllipse(p,q.X-r,q.Y-r,2*r,2*r);
             Beacon(g,q,i==0?4.2f:3,i==0?35:19);
         }
-        var sp=Project(cities[0]);
-        if(sp.z>.44) {
-            float x=sp.p.X-45,y=sp.p.Y+15;
+        var curitiba=Project(cities[0]);
+        if(curitiba.z>.44) {
+            float x=curitiba.p.X-45,y=curitiba.p.Y+15;
             using(var shape=Round(x,y,90,26,8))
             using(var bg=new SolidBrush(C(0x081833,232)))
             using(var border=new Pen(C(0x60e8ff,145))) {g.FillPath(bg,shape);g.DrawPath(border,shape);}
-            Text(g,"São Paulo",x+14,y+4,13,0xc4f8ff,"Segoe UI Semibold");
+            Text(g,"Curitiba",x+21,y+4,13,0xc4f8ff,"Segoe UI Semibold");
         }
     }
     void Beacon(Graphics g,PointF q,float radius,float glow) {
@@ -190,7 +190,7 @@ internal sealed class Backdrop : IDisposable {
         g.DrawImageUnscaled(sky,0,0);
         g.SmoothingMode=SmoothingMode.AntiAlias;
         g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
-        yaw=(35+22*Math.Sin(time*.19))*Rad;
+        yaw=(49+21*Math.Sin(time*.19))*Rad;
         ca=Math.Cos(yaw);sa=Math.Sin(yaw);
         var clip=g.Save();
         g.SetClip(new Rectangle(0,0,Width,366));

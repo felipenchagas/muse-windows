@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, Menu, screen } = require('electron');
+const { app, BrowserWindow, dialog, Menu, nativeTheme, screen } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -82,10 +82,11 @@ function startBridge(cloud) {
 
 async function start() {
   Menu.setApplicationMenu(null);
+  if (nativeTheme) nativeTheme.themeSource = 'dark';
   const area = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
     width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
-    title:'Muse Windows  '+build+'  ·  Empresarial Web',icon:path.join(__dirname,'muse-icon.ico'),backgroundColor:'#181818',
+    title:'Muse Windows  '+build+'  ·  Empresarial Web',icon:path.join(__dirname,'muse-icon.ico'),backgroundColor:'#090f22',
     webPreferences:{...webPreferences}
   });
   win.on('page-title-updated', event => event.preventDefault());

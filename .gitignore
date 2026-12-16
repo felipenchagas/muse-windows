@@ -13,6 +13,7 @@
 !app/share-target.cjs
 !app/muse-mcp-server.cjs
 !app/muse-icon.ico
+!app/muse-theme.css
 !app/package.json
 !launcher/
 !launcher/MuseLauncher.cs

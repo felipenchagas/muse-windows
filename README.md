@@ -4,6 +4,8 @@
 
 ![Launcher da Empresarial Web](preview.png)
 
+Curitiba é o ponto principal do globo, e o chat usa a mesma paleta azul-marinho, ciano e violeta do launcher.
+
 Cliente independente do Muse para Windows. O acesso ao serviço e o login dependem da conta pessoal de cada usuário. Este projeto não é uma distribuição oficial da Meta.
 
 ## Instalação

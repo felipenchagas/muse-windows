@@ -15,7 +15,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o launcher.' }
 $runtime=Get-Content -LiteralPath runtime.json -Raw | ConvertFrom-Json
 $pkg=Get-Content -LiteralPath app/package.json -Raw | ConvertFrom-Json
 $pkg.version=$Version
-$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico')
+$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css')
 foreach ($file in $files) {
     if ($file.EndsWith('.cjs')) {
         node --check (Join-Path 'app' $file)

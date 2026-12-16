@@ -1,0 +1,110 @@
+/* Shared with the Empresarial Web launcher. Applied only to the Muse chat window. */
+html:root,
+html body,
+html .light,
+html .dark {
+  color-scheme: dark !important;
+  --bg-primary: #090f22 !important;
+  --bg-secondary: #0d1630 !important;
+  --wash: #0b1329 !important;
+  --chat-background: var(--bg-primary) !important;
+  --fill-primary: #12213f !important;
+  --fill-secondary: #152546 !important;
+  --fill-primary-elevated: #1a2e51 !important;
+  --fill-secondary-elevated: #1b2b4d !important;
+  --fill-secondary-elevated-sidebar: #1a2e53 !important;
+  --fill-secondary-elevated-hover: #243d67 !important;
+  --fill-secondary-elevated-pressed: #2d4979 !important;
+  --fill-tertiary: #243858 !important;
+  --fill-task-banner: #172649 !important;
+  --fill-divider: #2b4269 !important;
+  --fill-highlight: #6197f41a !important;
+  --fill-blur-thick: #152240f5 !important;
+  --fill-dialog: #142240 !important;
+  --fill-code-block: #0b172c !important;
+  --hatch-agent-bubble-bg: #142344 !important;
+  --chat-agent-bubble: #142344 !important;
+  --chat-agent-text: var(--text-primary) !important;
+  --chat-user-bubble: #3545a1 !important;
+  --chat-user-text: #f6faff !important;
+  --text-primary: #eef5ff !important;
+  --icon-primary: var(--text-primary) !important;
+  --text-secondary: #b8c9e4 !important;
+  --icon-secondary: var(--text-secondary) !important;
+  --text-secondary-emphasized: #c9d9f2 !important;
+  --icon-secondary-emphasized: var(--text-secondary-emphasized) !important;
+  --text-tertiary: #9aaecd !important;
+  --icon-tertiary: var(--text-tertiary) !important;
+  --text-quaternary: #8297ba !important;
+  --icon-quaternary: var(--text-quaternary) !important;
+  --accent-dark: #72deff !important;
+  --text-primary-link: #81e3ff !important;
+  --icon-primary-link: var(--text-primary-link) !important;
+  --fill-blue: #304aaf !important;
+  --text-on-accent: #f7fbff !important;
+  --fill-inverted: #e8f3ff !important;
+  --text-on-inverted: #111a35 !important;
+  --hatch-primary-action-background: #324cb7 !important;
+  --hatch-primary-action-foreground: #fff !important;
+  --hatch-accent: #77dfff !important;
+  --hatch-accent-hover: #aceeff !important;
+  --hatch-accent-muted: #89aaff !important;
+  --hatch-accent-bg: #5dbdff21 !important;
+  --hatch-accent-border: #76c6ff53 !important;
+  --hatch-accent-btn-bg: #4966c637 !important;
+  --hatch-accent-btn-bg-hover: #6b76ef55 !important;
+  --hatch-accent-btn-border: #7f97f766 !important;
+  --hatch-accent-caret: #7beaff !important;
+  --hatch-accent-gradient-start: #49dcff !important;
+  --hatch-accent-gradient-end: #8562fe !important;
+  --scroll-thumb: #526a99 !important;
+}
+
+html .dark-elevated,
+html .light-elevated {
+  --bg-primary: #111d38 !important;
+  --bg-secondary: #121f3d !important;
+  --fill-primary: #19294b !important;
+  --fill-secondary: #1b2b4d !important;
+}
+
+html body {
+  accent-color: #655bf3;
+  scrollbar-color: #405681 #0a1125;
+}
+
+html body,
+html main.bg-bg-primary,
+html [role="main"].bg-bg-primary {
+  background-color: #090f22 !important;
+  background-image:
+    radial-gradient(ellipse at 74% 0%, #2374e736 0%, transparent 51%),
+    radial-gradient(ellipse at 100% 87%, #6946d327 0%, transparent 49%) !important;
+}
+
+html :is(.bg-chat-user-bubble, [data-message-author-role="user"].bg-fill-blue) {
+  background-color: #3545a1 !important;
+  background-image: linear-gradient(118deg, #234c9f, #4734a3) !important;
+  box-shadow: inset 0 0 0 1px #8faeff44, 0 5px 19px #03081c45;
+}
+
+html :is(.bg-chat-agent-bubble, .bg-hatch-agent-bubble-bg) {
+  box-shadow: inset 0 0 0 1px #5787cd31;
+}
+
+html :is(button.bg-fill-blue, button.bg-hatch-primary-action-background):enabled {
+  background-image: linear-gradient(113deg, #244cae, #513aaf) !important;
+}
+
+html :is(form, [data-muse-composer]):has([contenteditable="true"][role="textbox"]):focus-within {
+  caret-color: #7beaff;
+}
+
+html :is(button, a, [role="button"], [role="textbox"], textarea, input):focus-visible {
+  outline-color: #77dfff !important;
+}
+
+html ::selection {
+  color: #fff !important;
+  background-color: #4944ac !important;
+}

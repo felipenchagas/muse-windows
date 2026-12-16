@@ -13,18 +13,18 @@ function updateControl(initial, override, status) {
     sheet.replaceSync(`
       :host{all:initial;color-scheme:dark}
       button{display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;
-        color:#f4f5f7;background:#232425;border:1px solid #404144;border-radius:16px;
-        padding:8px 12px;box-shadow:0 2px 8px #0004;font:600 13px/17px "Segoe UI Variable Text","Segoe UI",sans-serif;
+        color:#edf5ff;background:#111d37;border:1px solid #375783;border-radius:16px;
+        padding:8px 12px;box-shadow:0 5px 20px #03081d80;font:600 13px/17px "Segoe UI Variable Text","Segoe UI",sans-serif;
         user-select:none;transition:background .15s}
-      button:hover{background:#303134}
-      button:focus-visible{outline:2px solid #78bbff;outline-offset:3px}
-      small{display:block;color:#bbbfc5;font:400 11.5px/15px "Segoe UI Variable Text","Segoe UI",sans-serif}
-      i{display:block;width:38px;height:22px;background:#62666c;border-radius:12px;transition:background .16s}
+      button:hover{background:#182b4b;border-color:#659ee0}
+      button:focus-visible{outline:2px solid #77dfff;outline-offset:3px}
+      small{display:block;color:#b8c9e4;font:400 11.5px/15px "Segoe UI Variable Text","Segoe UI",sans-serif}
+      i{display:block;width:38px;height:22px;background:#43577a;border-radius:12px;transition:background .16s}
       i::after{content:"";display:block;width:16px;height:16px;margin:3px;border-radius:50%;
         background:white;box-shadow:0 1px 3px #0004;transition:transform .18s ease-out}
-      [aria-checked=true] i{background:#0977ed}
+      [aria-checked=true] i{background:linear-gradient(118deg,#6249e2,#237ec8);box-shadow:0 0 10px #69d9ff42}
       [aria-checked=true] i::after{transform:translateX(16px)}
-      [aria-checked=true] small{color:#8ac6ff}
+      [aria-checked=true] small{color:#83e6ff}
       @media(prefers-reduced-motion:reduce){button,i,i::after{transition:none}}
       @media(forced-colors:active){i{outline:1px solid ButtonText}i::after{background:ButtonText}}
     `);
