@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, Menu, nativeTheme, screen } = require('electron');
+const { app, BrowserWindow, dialog, Menu, nativeTheme, screen, Tray } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -8,7 +8,10 @@ const root = path.join(process.env.LOCALAPPDATA,'MuseWindows','profile');
 const build = require('./package.json').version;
 app.setPath('userData',path.join(root,'data/desktop'));
 app.setPath('sessionData',path.join(root,'data/browser'));
-app.setAppUserModelId('Muse.Windows.Community');
+const appId = 'Muse.Windows.Community';
+app.setAppUserModelId(appId);
+app.setName?.('Muse Windows');
+const icon = path.join(__dirname, 'muse-icon.ico');
 
 const settingsFile = path.join(root,'data/desktop/settings.json');
 let prefs = {};
@@ -19,12 +22,18 @@ function saveShare(enabled) {
   fs.writeFileSync(settingsFile,JSON.stringify(prefs,null,2));
 }
 
-let win, closing = false;
+let win, tray, closing = false, quitting = false;
 function activate() {
   if (!win || closing || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
+  win.setSkipTaskbar(false);
   win.show();
   win.focus();
+}
+
+function hideToTray() {
+  win.setSkipTaskbar(true);
+  win.hide();
 }
 
 // The chat is the BrowserWindow itself. MCP requests never mount or switch views.
@@ -86,17 +95,46 @@ async function start() {
   const area = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
     width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
-    title:'Muse Windows  '+build+'  ·  Empresarial Web',icon:path.join(__dirname,'muse-icon.ico'),backgroundColor:'#090f22',
+    title:'Muse Windows  '+build+'  ·  Empresarial Web',icon,backgroundColor:'#090f22',
     webPreferences:{...webPreferences}
   });
+  const launcher = path.join(root, '..', 'MuseLauncher.exe');
+  win.setAppDetails({
+    appId,
+    appIconPath: icon,
+    appIconIndex: 0,
+    relaunchDisplayName: 'Muse Windows',
+    relaunchCommand: fs.existsSync(launcher) ? '"' + launcher + '"' : '"' + process.execPath + '" "' + __filename + '"',
+  });
+  if (Tray) {
+    try {
+      tray = new Tray(icon, 'd3eb4950-8b53-4f4f-922b-47263b213ad8');
+      tray.setToolTip('Muse Windows · Empresarial Web');
+      tray.setContextMenu(Menu.buildFromTemplate([
+        { label: 'Abrir Muse', click: activate },
+        { type: 'separator' },
+        { label: 'Sair do Muse', click: () => app.quit() },
+      ]));
+      tray.on('click', activate);
+      win.on('minimize', event => {
+        if (!quitting) { event.preventDefault(); hideToTray(); }
+      });
+    } catch {
+      tray?.destroy();
+      tray = null;
+    }
+  }
   win.on('page-title-updated', event => event.preventDefault());
   const cloud = new MuseAuth(win,saveShare);
   cloud.share.set(Boolean(prefs.autoShare));
   const bridge = process.argv.includes('--mcp') ? startBridge(cloud) : null;
   win.on('close', event => {
     event.preventDefault();
+    if (tray && !quitting) { hideToTray(); return; }
     if (closing) return;
     closing = true;
+    tray?.destroy();
+    tray = null;
     bridge?.close();
     cloud.close().catch(() => {}).finally(() => win.destroy());
   });
@@ -114,7 +152,7 @@ async function start() {
       if (closing) return;
       showingError = false;
       if (result.response === 0) openChat();
-      else win.close();
+      else app.quit();
     } finally { showingError = false; }
   }
   function openChat() {
@@ -131,6 +169,7 @@ async function start() {
 
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance',activate);
+  app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(start);
 } else app.quit();
 app.on('window-all-closed', () => app.quit());

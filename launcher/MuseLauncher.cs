@@ -15,6 +15,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Muse Windows")]
 [assembly: AssemblyCompany("Empresarial Web")]
+[assembly: AssemblyProduct("Muse Windows")]
 [assembly: AssemblyDescription("Instalação e atualizações do Muse Windows")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
@@ -176,7 +177,10 @@ internal sealed class Installer {
     }
 
     internal void Start(Release release, bool mcp) {
-        string exe = Path.Combine(RuntimeDir(release),"electron.exe");
+        string runtime = RuntimeDir(release);
+        string exe = Path.Combine(runtime,"Muse.exe");
+        progress("Preparando a janela do Muse…",-1);
+        ExeIdentity.Copy(Path.Combine(runtime,"electron.exe"),exe,Application.ExecutablePath);
         var start = new ProcessStartInfo(exe, "\""+AppDir(release)+"\""+(mcp?" --mcp":""));
         start.UseShellExecute = false;
         start.WorkingDirectory = AppDir(release);

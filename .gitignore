@@ -14,10 +14,13 @@
 !app/muse-mcp-server.cjs
 !app/muse-icon.ico
 !app/muse-theme.css
+!app/muse-globe.cjs
+!app/muse-land.bin
 !app/package.json
 !launcher/
 !launcher/MuseLauncher.cs
 !launcher/Backdrop.cs
+!launcher/ExeIdentity.cs
 !launcher/land.bin
 !launcher/empresarial-web.png
 !scripts/

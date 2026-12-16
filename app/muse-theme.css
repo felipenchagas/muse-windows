@@ -108,3 +108,12 @@ html ::selection {
   color: #fff !important;
   background-color: #4944ac !important;
 }
+
+html #muse-desktop-globe {
+  display: block;
+  position: fixed;
+  z-index: 12;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent 2%, black 14%, black 80%, transparent 96%);
+}

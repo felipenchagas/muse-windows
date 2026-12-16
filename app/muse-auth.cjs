@@ -1,8 +1,10 @@
 const { ShareController } = require('./share-controller.cjs');
 const { MuseChat } = require('./muse-chat.cjs');
+const { mountGlobe } = require('./muse-globe.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const museTheme = fs.readFileSync(path.join(__dirname, 'muse-theme.css'), 'utf8');
+const land = fs.readFileSync(path.join(__dirname, 'muse-land.bin')).toString('base64');
 
 const PARTITION = 'persist:muse-cloud';
 const webPreferences = { partition: PARTITION, contextIsolation: true, nodeIntegration: false, sandbox: true };
@@ -26,6 +28,7 @@ class MuseAuth {
     wc.on('dom-ready', () => {
       if (wc.getURL().startsWith('https://muse.ai/')) {
         wc.insertCSS(museTheme, { cssOrigin: 'user' }).catch(() => {});
+        wc.executeJavaScriptInIsolatedWorld(1005, [{ code: '(' + mountGlobe + ')(' + JSON.stringify(land) + ')' }]).catch(() => {});
       }
     });
     wc.on('did-start-navigation', (_,url,inPlace,main) => {

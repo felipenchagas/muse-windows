@@ -9,13 +9,13 @@ $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $flags=@('/nologo','/codepage:65001','/optimize+','/platform:x64','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:Microsoft.CSharp.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 $flags+='/resource:launcher\land.bin,land.bin'
 $flags+='/resource:launcher\empresarial-web.png,brand.png'
-& $compiler @flags /target:winexe /win32icon:app\muse-icon.ico /out:dist\MuseLauncher.exe launcher\MuseLauncher.cs launcher\Backdrop.cs
+& $compiler @flags /target:winexe /win32icon:app\muse-icon.ico /out:dist\MuseLauncher.exe launcher\MuseLauncher.cs launcher\Backdrop.cs launcher\ExeIdentity.cs
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o launcher.' }
 
 $runtime=Get-Content -LiteralPath runtime.json -Raw | ConvertFrom-Json
 $pkg=Get-Content -LiteralPath app/package.json -Raw | ConvertFrom-Json
 $pkg.version=$Version
-$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css')
+$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css','muse-globe.cjs','muse-land.bin')
 foreach ($file in $files) {
     if ($file.EndsWith('.cjs')) {
         node --check (Join-Path 'app' $file)
@@ -40,7 +40,7 @@ $manifest=[ordered]@{
     electronSha256=$runtime.sha256
 }
 $manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'manifest.json') -Encoding ascii
-& $compiler @flags /target:exe /main:LauncherTests /out:dist\LauncherTests.exe launcher\MuseLauncher.cs launcher\Backdrop.cs tests\LauncherTests.cs
+& $compiler @flags /target:exe /main:LauncherTests /out:dist\LauncherTests.exe launcher\MuseLauncher.cs launcher\Backdrop.cs launcher\ExeIdentity.cs tests\LauncherTests.cs
 if ($LASTEXITCODE -ne 0) {throw 'Falha ao compilar os testes.'}
 & "$out\LauncherTests.exe"
 if ($LASTEXITCODE -ne 0) {throw 'Falha nos testes do launcher.'}

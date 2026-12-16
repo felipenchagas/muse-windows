@@ -16,6 +16,13 @@ class LauncherTests {
         Check(rejected,what);
     }
     static void Main(string[] args) {
+        if (args.Length==3 && args[0]=="--brand") {
+            var launcher=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"MuseLauncher.exe");
+            ExeIdentity.Copy(args[1],args[2],launcher);
+            var info=System.Diagnostics.FileVersionInfo.GetVersionInfo(args[2]);
+            Check(info.ProductName=="Muse Windows" && info.CompanyName=="Empresarial Web","Windows process identity");
+            return;
+        }
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         var tmp=Path.Combine(Path.GetTempPath(),"Muse tests "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tmp);
