@@ -11,6 +11,8 @@ $flags+='/resource:launcher\land.bin,land.bin'
 $flags+='/resource:launcher\empresarial-web.png,brand.png'
 & $compiler @flags /target:winexe /win32icon:app\muse-icon.ico /out:dist\MuseLauncher.exe launcher\MuseLauncher.cs launcher\Backdrop.cs launcher\ExeIdentity.cs
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o launcher.' }
+& $compiler /nologo /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:dist\MuseWindowStyle.exe launcher\MuseWindowStyle.cs
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a barra de título.' }
 
 $runtime=Get-Content -LiteralPath runtime.json -Raw | ConvertFrom-Json
 $pkg=Get-Content -LiteralPath app/package.json -Raw | ConvertFrom-Json
@@ -29,6 +31,7 @@ try {
     foreach ($file in $files) {
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path "$root/app" $file),$file)
     }
+    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $out 'MuseWindowStyle.exe'),'MuseWindowStyle.exe')
     $entry=$zip.CreateEntry('package.json')
     $writer=[IO.StreamWriter]::new($entry.Open())
     try { $writer.Write(($pkg | ConvertTo-Json)) } finally { $writer.Dispose() }

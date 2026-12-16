@@ -2,6 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, screen, Tray } =
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+const { execFile } = require('node:child_process');
 const { MuseAuth, webPreferences } = require('./muse-auth.cjs');
 const { MuseUpdater } = require('./muse-updater.cjs');
 
@@ -98,9 +99,15 @@ async function start() {
   const area = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
     width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
-    title:'Muse Windows  '+build+'  ·  Empresarial Web',icon,backgroundColor:'#090f22',
+    title:`Muse Windows ${build} · Empresarial Web`,icon,backgroundColor:'#090f22',
     webPreferences:{...webPreferences, preload:path.join(__dirname, 'update-preload.cjs')}
   });
+  if (process.platform === 'win32') {
+    const handle = process.arch === 'ia32' ? BigInt(win.getNativeWindowHandle().readUInt32LE()) : win.getNativeWindowHandle().readBigUInt64LE();
+    execFile(path.join(__dirname,'MuseWindowStyle.exe'), [String(handle),String(process.pid)], {windowsHide:true}, () => {});
+  }
+  const mcp = Boolean(workbench) || process.argv.includes('--mcp');
+  const updater = new MuseUpdater({ win, app, version: build, workbench, mcp });
   const launcher = workbench ? path.join(workbench, 'MuseWindows.exe') : path.join(root, '..', 'MuseLauncher.exe');
   win.setIcon(icon);
   win.setAppDetails({
@@ -116,6 +123,8 @@ async function start() {
       tray.setToolTip('Muse Windows · Empresarial Web');
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: 'Abrir Muse', click: activate },
+        { label: 'Atualizações do Muse', click: () => { activate(); updater.click(); } },
+        { label: 'Versão ' + build, enabled: false },
         { type: 'separator' },
         { label: 'Sair do Muse', click: () => app.quit() },
       ]));
@@ -131,9 +140,7 @@ async function start() {
   win.on('page-title-updated', event => event.preventDefault());
   const cloud = new MuseAuth(win,saveShare,root);
   cloud.share.set(Boolean(prefs.autoShare));
-  const mcp = Boolean(workbench) || process.argv.includes('--mcp');
   const bridge = mcp ? startBridge(cloud) : null;
-  const updater = new MuseUpdater({ win, app, version: build, workbench, mcp });
   if (ipcMain) {
     ipcMain.on('muse-update:click', event => {
       if (event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame &&

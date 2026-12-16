@@ -28,6 +28,7 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
       '.available{color:#191200;background:#ffce46;border-color:#ffe38a;box-shadow:0 0 0 3px #ffce4630,0 0 18px #ffce4654}' +
       '.available:hover{color:#171100;background:#ffdd75;border-color:#fff0b6}.available .arrow{animation:bounce 1.1s ease-in-out infinite}' +
       '#notice{position:absolute;left:calc(100% + 9px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#ffd550;color:#141005;padding:8px 12px;border:1px solid #ffe794;border-radius:8px;box-shadow:0 5px 18px #0007;font:700 13px/16px "Segoe UI",sans-serif;pointer-events:none}' +
+      '.available+#notice,.failed+#notice{pointer-events:auto;cursor:pointer}' +
       '#notice::before{content:"";position:absolute;left:-4px;top:calc(50% - 4px);height:8px;width:8px;background:#ffd550;transform:rotate(45deg)}' +
       '@keyframes bounce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}' +
       '@media(prefers-reduced-motion:reduce){.available .arrow{animation:none}}'
@@ -42,6 +43,9 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
     notice = document.createElement('span');
     notice.id = 'notice';
     notice.setAttribute('role', 'status');
+    notice.addEventListener('click', event => {
+      if (event.isTrusted && ['available', 'failed'].includes(state.kind)) ipcRenderer.send('muse-update:click');
+    });
     shadow.append(button, notice);
     document.body.append(host);
     render();
@@ -63,9 +67,9 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
     if (!document.body) return;
     const candidate = [...document.querySelectorAll('button, a, [role="button"]')].find(element => {
       const rect = element.getBoundingClientRect();
-      if (rect.left > 70 || rect.top < innerHeight * .64 || rect.width < 24 || rect.width > 56 || rect.height < 24 || rect.height > 56) return false;
+      if (rect.left > 70 || rect.top < innerHeight * .64 || rect.width < 24 || rect.width > 86 || rect.height < 24 || rect.height > 75) return false;
       const labelled = element.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
-      const semantics = ['aria-label', 'title', 'data-testid', 'href'].map(name => element.getAttribute(name)).join(' ') + ' ' + labelled;
+      const semantics = ['aria-label', 'title', 'data-testid', 'href'].map(name => element.getAttribute(name)).join(' ') + ' ' + labelled + ' ' + element.textContent.trim();
       return /baix|download|get[ _-]the[ _-]app|obter|install|instal/i.test(semantics);
     });
     const hasChat = document.querySelector('textarea[aria-label="Mensagem"],textarea[aria-label="Message"],[contenteditable="true"][role="textbox"]');
@@ -82,11 +86,12 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
       anchor?.style.setProperty('visibility', 'hidden', 'important');
     }
     const rect = anchor?.getBoundingClientRect();
+    const size = rect ? Math.min(44, rect.width, rect.height) : 43;
     Object.assign(host.style, {
-      left: (rect?.left ?? 15) + 'px',
-      top: (rect?.top ?? Math.max(0, innerHeight - 89)) + 'px',
-      width: (rect?.width ?? 43) + 'px',
-      height: (rect?.height ?? 43) + 'px',
+      left: (rect ? rect.left + (rect.width - size) / 2 : 15) + 'px',
+      top: (rect ? rect.top + (rect.height - size) / 2 : Math.max(0, innerHeight - 89)) + 'px',
+      width: size + 'px',
+      height: size + 'px',
     });
   }
 
