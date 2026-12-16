@@ -102,10 +102,22 @@ async function start() {
     title:`Muse Windows ${build} · Empresarial Web`,icon,backgroundColor:'#090f22',
     webPreferences:{...webPreferences, preload:path.join(__dirname, 'update-preload.cjs')}
   });
-  if (process.platform === 'win32') {
-    const handle = process.arch === 'ia32' ? BigInt(win.getNativeWindowHandle().readUInt32LE()) : win.getNativeWindowHandle().readBigUInt64LE();
-    execFile(path.join(__dirname,'MuseWindowStyle.exe'), [String(handle),String(process.pid)], {windowsHide:true}, () => {});
+  let captionTimer;
+  function applyCaptionColor() {
+    if (process.platform !== 'win32') return;
+    clearTimeout(captionTimer);
+    // Chromium finishes the native frame during the first show or activation.
+    captionTimer = setTimeout(() => {
+      if (win.isDestroyed() || !win.isVisible()) return;
+      const nativeHandle = win.getNativeWindowHandle();
+      const handle = nativeHandle.length === 4 ? BigInt(nativeHandle.readUInt32LE()) : nativeHandle.readBigUInt64LE();
+      execFile(path.join(__dirname,'MuseWindowStyle.exe'), [String(handle),String(process.pid)], {windowsHide:true}, () => {});
+    }, 100);
   }
+  win.on('show',applyCaptionColor);
+  win.on('focus',applyCaptionColor);
+  win.webContents.on('did-finish-load',applyCaptionColor);
+  applyCaptionColor();
   const mcp = Boolean(workbench) || process.argv.includes('--mcp');
   const updater = new MuseUpdater({ win, app, version: build, workbench, mcp });
   const launcher = workbench ? path.join(workbench, 'MuseWindows.exe') : path.join(root, '..', 'MuseLauncher.exe');
@@ -154,6 +166,7 @@ async function start() {
     if (tray && !quitting) { hideToTray(); return; }
     if (closing) return;
     closing = true;
+    clearTimeout(captionTimer);
     updater.stop();
     tray?.destroy();
     tray = null;
