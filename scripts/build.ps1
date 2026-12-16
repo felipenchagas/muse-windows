@@ -1,0 +1,49 @@
+param([ValidatePattern('^\d{1,8}\.\d{1,8}\.\d{1,8}$')][string]$Version = '1.0.0')
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+$root=Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $root
+$out=Join-Path $root 'dist'
+[void][IO.Directory]::CreateDirectory($out)
+$compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$flags=@('/nologo','/codepage:65001','/optimize+','/platform:x64','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:Microsoft.CSharp.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
+$flags+='/resource:launcher\land.bin,land.bin'
+$flags+='/resource:launcher\empresarial-web.png,brand.png'
+& $compiler @flags /target:winexe /win32icon:app\muse-icon.ico /out:dist\MuseLauncher.exe launcher\MuseLauncher.cs launcher\Backdrop.cs
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o launcher.' }
+
+$runtime=Get-Content -LiteralPath runtime.json -Raw | ConvertFrom-Json
+$pkg=Get-Content -LiteralPath app/package.json -Raw | ConvertFrom-Json
+$pkg.version=$Version
+$files=@('main.cjs','muse-auth.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico')
+foreach ($file in $files) {
+    if ($file.EndsWith('.cjs')) {
+        node --check (Join-Path 'app' $file)
+        if ($LASTEXITCODE -ne 0) { throw "Erro de sintaxe em $file." }
+    }
+}
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$dest=Join-Path $out 'MuseWindows.zip'
+$zip=[IO.Compression.ZipArchive]::new([IO.File]::Create($dest),[IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in $files) {
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path "$root/app" $file),$file)
+    }
+    $entry=$zip.CreateEntry('package.json')
+    $writer=[IO.StreamWriter]::new($entry.Open())
+    try { $writer.Write(($pkg | ConvertTo-Json)) } finally { $writer.Dispose() }
+} finally { $zip.Dispose() }
+$manifest=[ordered]@{
+    version=$Version
+    appSha256=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+    electron=$runtime.version
+    electronSha256=$runtime.sha256
+}
+$manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'manifest.json') -Encoding ascii
+& $compiler @flags /target:exe /main:LauncherTests /out:dist\LauncherTests.exe launcher\MuseLauncher.cs launcher\Backdrop.cs tests\LauncherTests.cs
+if ($LASTEXITCODE -ne 0) {throw 'Falha ao compilar os testes.'}
+& "$out\LauncherTests.exe"
+if ($LASTEXITCODE -ne 0) {throw 'Falha nos testes do launcher.'}
+node --test tests/chat.cjs
+if ($LASTEXITCODE -ne 0) {throw 'Falha nos testes do chat.'}
+Get-ChildItem -LiteralPath $out | Select-Object Name,Length

@@ -1,0 +1,135 @@
+const { app, BrowserWindow, dialog, Menu, screen } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const { MuseAuth, webPreferences } = require('./muse-auth.cjs');
+
+const root = path.join(process.env.LOCALAPPDATA,'MuseWindows','profile');
+const build = require('./package.json').version;
+app.setPath('userData',path.join(root,'data/desktop'));
+app.setPath('sessionData',path.join(root,'data/browser'));
+app.setAppUserModelId('Muse.Windows.Community');
+
+const settingsFile = path.join(root,'data/desktop/settings.json');
+let prefs = {};
+try { prefs = JSON.parse(fs.readFileSync(settingsFile,'utf8')); } catch {}
+function saveShare(enabled) {
+  prefs.autoShare = Boolean(enabled);
+  fs.mkdirSync(path.dirname(settingsFile), {recursive:true});
+  fs.writeFileSync(settingsFile,JSON.stringify(prefs,null,2));
+}
+
+let win, closing = false;
+function activate() {
+  if (!win || closing || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+// The chat is the BrowserWindow itself. MCP requests never mount or switch views.
+function startBridge(cloud) {
+  const wc = win.webContents;
+  const key = require('node:crypto').randomBytes(32).toString('hex');
+  fs.mkdirSync(root,{recursive:true});
+  fs.writeFileSync(path.join(root,'mcp.key'),key,{mode:0o600});
+  const server = http.createServer(async (req,res) => {
+    if (req.headers.origin || req.headers.host !== '127.0.0.1:47892' || req.headers.authorization !== 'Bearer ' + key) {
+      res.writeHead(403); res.end(); return;
+    }
+    res.setHeader('Content-Type','application/json; charset=utf-8');
+    res.setHeader('Cache-Control','no-store');
+    try {
+      if (closing || wc.isDestroyed()) throw Error('O Muse está fechando.');
+      const url = new URL(req.url || '/', 'http://127.0.0.1:47892');
+      if (req.method === 'GET' && url.pathname === '/status') {
+        res.end(JSON.stringify({ok:true, version:build, url:wc.getURL(), mode:'cloud', layout:'chat-only', loading:wc.isLoadingMainFrame()}));
+        return;
+      }
+      if (wc.isLoadingMainFrame() || !wc.getURL().startsWith('https://muse.ai/')) {
+        throw Error('Aguarde o carregamento da conversa do Muse.');
+      }
+      if (req.method === 'GET' && url.pathname === '/messages') {
+        const limit = Math.min(50,Math.max(1,Number.parseInt(url.searchParams.get('limit'),10) || 15));
+        const text=await wc.executeJavaScript(`(()=>{const main=document.querySelector('main')||document.body;const blocks=[...main.querySelectorAll('[role="article"],[data-message-author-role],article,div[dir="auto"]')].map(el=>(el.innerText||'').trim()).filter(t=>t.length>0);const dedup=[];for(const t of blocks){if(!dedup.length||dedup[dedup.length-1]!==t)dedup.push(t);}return dedup.slice(-${limit});})()`);
+        res.end(JSON.stringify({ok:true,url:wc.getURL(),messages:text}));
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/send') {
+        let raw = '';
+        req.setEncoding('utf8');
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > 256 * 1024) throw Error('Mensagem longa demais.');
+        }
+        const body = JSON.parse(raw || '{}');
+        if (typeof body.text !== 'string' || !body.text.trim()) throw Error('Campo text obrigatório.');
+        const out = await cloud.chat.send(body.text);
+        res.end(JSON.stringify({ok:true,...out}));
+        return;
+      }
+      res.statusCode = 404;
+      res.end(JSON.stringify({ok:false,error:'Rota não encontrada.'}));
+    } catch (err) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ok:false,error:err?.message || String(err)}));
+    }
+  });
+  server.on('error', err => console.error('MCP local indisponível',err.code));
+  server.listen(47892,'127.0.0.1');
+  return server;
+}
+
+async function start() {
+  Menu.setApplicationMenu(null);
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  win = new BrowserWindow({
+    width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
+    title:'Muse Windows  '+build+'  ·  Empresarial Web',icon:path.join(__dirname,'muse-icon.ico'),backgroundColor:'#181818',
+    webPreferences:{...webPreferences}
+  });
+  win.on('page-title-updated', event => event.preventDefault());
+  const cloud = new MuseAuth(win,saveShare);
+  cloud.share.set(Boolean(prefs.autoShare));
+  const bridge = process.argv.includes('--mcp') ? startBridge(cloud) : null;
+  win.on('close', event => {
+    event.preventDefault();
+    if (closing) return;
+    closing = true;
+    bridge?.close();
+    cloud.close().catch(() => {}).finally(() => win.destroy());
+  });
+
+  const wc = win.webContents;
+  let showingError = false;
+  async function recover() {
+    if (closing || showingError || win.isDestroyed()) return;
+    showingError = true;
+    try {
+      const result = await dialog.showMessageBox(win, {
+        type:'warning', title:'Muse Windows', message:'Não foi possível carregar o Muse.',
+        buttons:['Tentar novamente','Fechar'], defaultId:0, cancelId:1, noLink:true
+      });
+      if (closing) return;
+      showingError = false;
+      if (result.response === 0) openChat();
+      else win.close();
+    } finally { showingError = false; }
+  }
+  function openChat() {
+    wc.loadURL('https://muse.ai/').catch(err => {
+      if (err.code !== 'ERR_ABORTED' && err.errno !== -3) recover();
+    });
+  }
+  wc.on('did-fail-load', (_,code,description,url,isMain) => {
+    if (isMain && code !== -3) recover();
+  });
+  wc.on('render-process-gone', () => recover());
+  openChat();
+}
+
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance',activate);
+  app.whenReady().then(start);
+} else app.quit();
+app.on('window-all-closed', () => app.quit());

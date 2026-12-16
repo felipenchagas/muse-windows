@@ -1,0 +1,63 @@
+const { ShareController } = require('./share-controller.cjs');
+const { MuseChat } = require('./muse-chat.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PARTITION = 'persist:muse-cloud';
+const webPreferences = { partition: PARTITION, contextIsolation: true, nodeIntegration: false, sandbox: true };
+
+function trusted(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && ['muse.ai','meta.ai','meta.com','facebook.com','instagram.com']
+      .some(domain => u.hostname === domain || u.hostname.endsWith('.' + domain));
+  } catch { return false; }
+}
+
+class MuseAuth {
+  constructor(owner, onShareChange) {
+    this.owner = owner;
+    this.popups = new Set();
+    const wc = owner.webContents;
+    this.attach(wc);
+    this.chat = new MuseChat(wc);
+    this.share = new ShareController(wc, onShareChange, (event,data) => this.logShare(event,data));
+    wc.on('did-start-navigation', (_,url,inPlace,main) => {
+      if (main && !inPlace) this.share.stop();
+    });
+    wc.on('did-finish-load', () => {
+      if (!this.closing && wc.getURL().startsWith('https://muse.ai/')) this.share.start();
+    });
+  }
+
+  logShare(event, data = {}) {
+    try {
+      const file = path.join(process.env.LOCALAPPDATA,'MuseWindows','profile','data','desktop','auto-share.log');
+      fs.mkdirSync(path.dirname(file), {recursive:true});
+      fs.appendFileSync(file,JSON.stringify({at:new Date().toISOString(),event,...data})+'\n');
+    } catch {}
+  }
+
+  attach(wc) {
+    wc.on('will-navigate', (event,url) => { if (!trusted(url)) event.preventDefault(); });
+    wc.setWindowOpenHandler(({url}) => trusted(url) || url === 'about:blank'
+      ? {action:'allow', overrideBrowserWindowOptions:{width:620,height:800,parent:this.owner,autoHideMenuBar:true,webPreferences:{...webPreferences}}}
+      : {action:'deny'});
+    wc.on('did-create-window', popup => {
+      this.popups.add(popup);
+      popup.setMenu(null);
+      this.attach(popup.webContents);
+      popup.on('closed', () => this.popups.delete(popup));
+    });
+  }
+
+  async close() {
+    this.closing = true;
+    const session = this.owner.webContents.session;
+    await this.share.close();
+    await session.cookies.flushStore();
+    session.flushStorageData();
+    for (const popup of this.popups) if (!popup.isDestroyed()) popup.destroy();
+  }
+}
+module.exports = { MuseAuth, trusted, webPreferences };

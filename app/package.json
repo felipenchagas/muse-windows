@@ -1,0 +1,7 @@
+{
+  "name": "muse-windows",
+  "productName": "Muse Windows",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs"
+}
