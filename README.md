@@ -6,7 +6,7 @@
 
 Curitiba é o ponto principal do globo, e o chat usa a mesma paleta azul-marinho, ciano e violeta do launcher.
 
-O fundo da conversa tem um globo pontilhado animado. O Windows pode reduzir o movimento pela configuração de acessibilidade. O mascote do Muse identifica o app no Windows. Ao minimizar ou fechar a janela, o Muse vai para a bandeja perto do relógio. Clique no ícone para voltar. Use **Sair do Muse** no menu do ícone para encerrar.
+O fundo da conversa tem um globo pontilhado animado. O Windows pode reduzir o movimento pela configuração de acessibilidade. O mascote do Muse identifica o app no Windows. Ao minimizar, a janela fica na barra de tarefas. O botão **X** encerra o aplicativo. Para deixá-lo rodando perto do relógio, escolha **Recolher para a bandeja** no menu do ícone.
 
 Cliente independente do Muse para Windows. O acesso ao serviço e o login dependem da conta pessoal de cada usuário. Este projeto não é uma distribuição oficial da Meta.
 
@@ -16,7 +16,7 @@ Cliente independente do Muse para Windows. O acesso ao serviço e o login depend
 2. Abra o launcher e aguarde o download inicial do Electron e do app. É preciso internet e espaço livre para instalar os componentes no seu perfil do Windows.
 3. Entre na sua conta no Muse. Nas próximas vezes, use o atalho **Muse Windows** da área de trabalho. Se o Windows não permitir criar o atalho, você pode continuar usando o executável baixado.
 
-A cada abertura, o launcher consulta a versão publicada no GitHub. Se o Muse estiver rodando, escolha **Sair do Muse** na bandeja e abra novamente pelo atalho para usar a versão nova. O launcher instala o aplicativo em pastas versionadas e mantém o perfil em `%LOCALAPPDATA%\MuseWindows\profile`. Se o GitHub estiver fora do ar, ele tenta abrir a versão já instalada. O chat continua dependendo da internet.
+A cada abertura, o launcher consulta a versão publicada no GitHub. Feche o Muse e abra novamente pelo atalho para usar a versão nova. Se estiver recolhido perto do relógio, use **Sair do Muse** no menu do ícone. O launcher instala o aplicativo em pastas versionadas e mantém o perfil em `%LOCALAPPDATA%\MuseWindows\profile`. Se o GitHub estiver fora do ar, ele tenta abrir a versão já instalada. O chat continua dependendo da internet.
 
 No chat, a seta na barra lateral também busca versões novas. Ao encontrar uma versão, ela mostra a etiqueta amarela **Atualização disponível**. Clique na seta para baixar o launcher dessa versão, atualizar e reabrir o Muse.
 

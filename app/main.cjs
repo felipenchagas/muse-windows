@@ -26,7 +26,7 @@ function saveShare(enabled) {
   fs.writeFileSync(settingsFile,JSON.stringify(prefs,null,2));
 }
 
-let win, tray, closing = false, quitting = false;
+let win, tray, closing = false;
 function activate() {
   if (!win || closing || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
@@ -36,6 +36,7 @@ function activate() {
 }
 
 function hideToTray() {
+  if (!win || closing || win.isDestroyed()) return;
   win.setSkipTaskbar(true);
   win.hide();
 }
@@ -100,6 +101,7 @@ async function start() {
   win = new BrowserWindow({
     width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
     title:`Muse Windows ${build} · Empresarial Web`,icon,backgroundColor:'#090f22',
+    skipTaskbar:false,
     webPreferences:{...webPreferences, preload:path.join(__dirname, 'update-preload.cjs')}
   });
   let captionTimer;
@@ -135,15 +137,13 @@ async function start() {
       tray.setToolTip('Muse Windows · Empresarial Web');
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: 'Abrir Muse', click: activate },
+        { label: 'Recolher para a bandeja', click: hideToTray },
         { label: 'Atualizações do Muse', click: () => { activate(); updater.click(); } },
         { label: 'Versão ' + build, enabled: false },
         { type: 'separator' },
         { label: 'Sair do Muse', click: () => app.quit() },
       ]));
       tray.on('click', activate);
-      win.on('minimize', event => {
-        if (!quitting) { event.preventDefault(); hideToTray(); }
-      });
     } catch {
       tray?.destroy();
       tray = null;
@@ -163,7 +163,6 @@ async function start() {
   }
   win.on('close', event => {
     event.preventDefault();
-    if (tray && !quitting) { hideToTray(); return; }
     if (closing) return;
     closing = true;
     clearTimeout(captionTimer);
@@ -204,7 +203,6 @@ async function start() {
 
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance',activate);
-  app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(start);
 } else app.quit();
 app.on('window-all-closed', () => app.quit());
