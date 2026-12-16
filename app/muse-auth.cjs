@@ -17,6 +17,14 @@ function trusted(url) {
   } catch { return false; }
 }
 
+function officialAppDownload(value) {
+  try {
+    const url = new URL(value);
+    return ['muse.ai', 'www.muse.ai'].includes(url.hostname) &&
+      /^\/(?:api\/hatch\/app-download|app-download|download-app)(?:\/|$)/i.test(url.pathname);
+  } catch { return false; }
+}
+
 class MuseAuth {
   constructor(owner, onShareChange, profileRoot) {
     this.owner = owner;
@@ -24,6 +32,12 @@ class MuseAuth {
     this.popups = new Set();
     const wc = owner.webContents;
     this.attach(wc);
+    const blockInstaller = (event, item) => {
+      if (item.getURLChain().some(officialAppDownload)) event.preventDefault();
+    };
+    const session = wc.session;
+    session.on('will-download', blockInstaller);
+    wc.once('destroyed', () => session.removeListener('will-download', blockInstaller));
     this.chat = new MuseChat(wc);
     this.share = new ShareController(wc, onShareChange, (event,data) => this.logShare(event,data));
     wc.on('dom-ready', () => {
@@ -49,8 +63,9 @@ class MuseAuth {
   }
 
   attach(wc) {
-    wc.on('will-navigate', (event,url) => { if (!trusted(url)) event.preventDefault(); });
-    wc.setWindowOpenHandler(({url}) => trusted(url) || url === 'about:blank'
+    wc.on('will-navigate', (event,url) => { if (!trusted(url) || officialAppDownload(url)) event.preventDefault(); });
+    wc.on('will-redirect', (event,url) => { if (officialAppDownload(url)) event.preventDefault(); });
+    wc.setWindowOpenHandler(({url}) => (trusted(url) && !officialAppDownload(url)) || url === 'about:blank'
       ? {action:'allow', overrideBrowserWindowOptions:{width:620,height:800,parent:this.owner,autoHideMenuBar:true,webPreferences:{...webPreferences}}}
       : {action:'deny'});
     wc.on('did-create-window', popup => {
@@ -70,4 +85,4 @@ class MuseAuth {
     for (const popup of this.popups) if (!popup.isDestroyed()) popup.destroy();
   }
 }
-module.exports = { MuseAuth, trusted, webPreferences };
+module.exports = { MuseAuth, trusted, officialAppDownload, webPreferences };

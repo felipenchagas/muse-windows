@@ -18,7 +18,7 @@ Cliente independente do Muse para Windows. O acesso ao serviço e o login depend
 
 A cada abertura, o launcher consulta a versão publicada no GitHub. Feche o Muse e abra novamente pelo atalho para usar a versão nova. Se estiver recolhido perto do relógio, use **Sair do Muse** no menu do ícone. O launcher instala o aplicativo em pastas versionadas e mantém o perfil em `%LOCALAPPDATA%\MuseWindows\profile`. Se o GitHub estiver fora do ar, ele tenta abrir a versão já instalada. O chat continua dependendo da internet.
 
-No chat, a seta na barra lateral também busca versões novas. Ao encontrar uma versão, ela mostra a etiqueta amarela **Atualização disponível**. Clique na seta para baixar o launcher dessa versão, atualizar e reabrir o Muse.
+No chat, a seta na barra lateral busca no GitHub e instala uma versão nova quando ela está disponível. A etiqueta amarela **Atualização disponível** aparece quando o aplicativo encontra uma versão em segundo plano. Clique na seta para atualizar e reabrir o Muse. Os menus de download e suporte do cliente oficial ficam ocultos nesta edição.
 
 **Auto-compartilhar** começa desligado. Ao ativá-lo, você autoriza a aprovação automática dos avisos reconhecidos de compartilhamento de informações com sites e publicação de Reels no Instagram. Deixe desligado se quiser confirmar cada pedido.
 

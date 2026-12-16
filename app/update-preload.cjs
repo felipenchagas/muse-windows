@@ -4,6 +4,15 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
   let state = { kind: 'idle' };
   let host, button, notice, anchor;
   let dismiss;
+  let refreshFrame;
+  const chatContent = '#hatch-chat-scroll, [role="log"], article, [data-message-author-role]';
+  const officialLabels = new Set([
+    'baixar apps', 'baixar aplicativos', 'baixar o app', 'baixar o muse', 'obter o aplicativo',
+    'aplicativos para celular', 'app para windows', 'app para mac',
+    'download apps', 'download app', 'download the app', 'download muse', 'get the app',
+    'get the muse app', 'mobile apps', 'windows app', 'mac app',
+    'relatar um problema', 'report a problem', 'report an issue',
+  ]);
   const labels = {
     available: 'Atualização disponível',
     installing: 'Preparando atualização…',
@@ -63,11 +72,34 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
     host.dataset.updateState = state.kind;
   }
 
+  function officialControl(element) {
+    const labels = [element.getAttribute('aria-label'), element.getAttribute('title'), element.textContent];
+    if (labels.some(label => officialLabels.has(label?.trim().toLowerCase()))) return true;
+    const href = element.getAttribute('href');
+    if (!href) return false;
+    try {
+      const url = new URL(href, location.href);
+      return (url.origin === location.origin && /^\/(?:api\/hatch\/app-download|app-download|download-app)(?:\/|$)/i.test(url.pathname)) ||
+        (['apps.apple.com', 'play.google.com', 'apps.microsoft.com'].includes(url.hostname) && /(?:^|[./=_-])muse(?:$|[./&_-])/i.test(url.pathname + url.search));
+    } catch { return false; }
+  }
+
+  function hideOfficialControls(controls) {
+    for (const control of controls) {
+      if (control === anchor || control.closest(chatContent) || !officialControl(control)) continue;
+      if (!control.hidden) control.hidden = true;
+      if (!control.inert) control.inert = true;
+      if (control.style.display !== 'none') control.style.setProperty('display', 'none', 'important');
+    }
+  }
+
   function position() {
     if (!document.body) return;
-    const candidate = [...document.querySelectorAll('button, a, [role="button"]')].find(element => {
+    const controls = [...document.querySelectorAll('button, a[href], [role="button"], [role="menuitem"]')];
+    const candidate = controls.find(element => {
       const rect = element.getBoundingClientRect();
       if (rect.left > 70 || rect.top < innerHeight * .64 || rect.width < 24 || rect.width > 86 || rect.height < 24 || rect.height > 75) return false;
+      if (element.closest('[role="menu"], [role="dialog"], ' + chatContent)) return false;
       const labelled = element.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
       const semantics = ['aria-label', 'title', 'data-testid', 'href'].map(name => element.getAttribute(name)).join(' ') + ' ' + labelled + ' ' + element.textContent.trim();
       return /baix|download|get[ _-]the[ _-]app|obter|install|instal/i.test(semantics);
@@ -76,6 +108,7 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
     if (!candidate && !hasChat) {
       if (anchor) { anchor.style.removeProperty('visibility'); anchor = null; }
       if (host) host.hidden = true;
+      hideOfficialControls(controls);
       return;
     }
     ensureControl();
@@ -85,6 +118,7 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
       anchor = candidate;
       anchor?.style.setProperty('visibility', 'hidden', 'important');
     }
+    hideOfficialControls(controls);
     const rect = anchor?.getBoundingClientRect();
     const size = rect ? Math.min(44, rect.width, rect.height) : 43;
     Object.assign(host.style, {
@@ -105,8 +139,15 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
   });
   document.addEventListener('DOMContentLoaded', () => {
     position();
-    const timer = setInterval(position, 750);
+    const observer = new MutationObserver(() => {
+      if (refreshFrame) return;
+      refreshFrame = requestAnimationFrame(() => {
+        refreshFrame = null;
+        position();
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'title', 'href', 'data-testid'] });
     window.addEventListener('resize', position);
-    window.addEventListener('pagehide', event => { if (!event.persisted) clearInterval(timer); });
+    window.addEventListener('pagehide', event => { if (!event.persisted) observer.disconnect(); });
   }, { once: true });
 }

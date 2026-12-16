@@ -55,15 +55,17 @@ async function latest(current, request) {
 }
 
 class MuseUpdater {
-  constructor({ win, app, version, workbench, mcp }) {
+  constructor({ win, app, version, workbench, mcp, request = fetch }) {
     this.win = win;
     this.app = app;
     this.version = version;
     this.workbench = workbench;
     this.mcp = mcp;
+    this.request = request;
     this.state = { kind: 'idle' };
   }
   render() {
+    if (this.stopped || this.win.isDestroyed()) return;
     const wc = this.win.webContents;
     if (!wc.isDestroyed() && wc.getURL().startsWith('https://muse.ai/')) wc.send('muse-update:state', this.state);
   }
@@ -76,29 +78,46 @@ class MuseUpdater {
     this.timer.unref();
     this.check();
   }
-  stop() { clearInterval(this.timer); }
-  async check(manual = false) {
-    if (this.busy) return;
-    this.busy = true;
-    if (manual) this.show('checking');
-    try {
-      this.release = await latest(this.version);
-      this.show(this.release ? 'available' : manual ? 'current' : 'idle', this.release?.version);
-    } catch {
-      if (this.release) this.show('available', this.release.version);
-      else if (manual) this.show('offline');
-    } finally { this.busy = false; }
+  stop() {
+    this.stopped = true;
+    clearInterval(this.timer);
+  }
+  check() {
+    if (this.stopped || this.installing) return Promise.resolve(false);
+    if (!this.pendingCheck) {
+      this.pendingCheck = latest(this.version, this.request).then(release => {
+        this.release = release;
+        if (!this.userClick) this.show(release ? 'available' : 'idle', release?.version);
+        return true;
+      }, () => false).finally(() => { this.pendingCheck = null; });
+    }
+    return this.pendingCheck;
   }
   async click() {
-    if (this.busy) return;
+    if (this.userClick || this.stopped) return;
+    this.userClick = true;
+    try {
+      if (!this.release || this.pendingCheck) {
+        this.show('checking');
+        const reachedGitHub = await this.check();
+        if (this.stopped) return;
+        if (!this.release) {
+          this.show(reachedGitHub ? 'current' : 'offline');
+          return;
+        }
+      }
+      await this.install();
+    } finally { this.userClick = false; }
+  }
+  async install() {
     const release = this.release;
-    if (!release) return this.check(true);
-    this.busy = true;
+    this.installing = true;
     this.show('installing', release.version);
     let dir;
     try {
-      const launcher = await download(releases + 'download/v' + release.version + '/MuseLauncher.exe', 4000000);
-      if (launcher.readUInt16LE(0) !== 0x5a4d || createHash('sha256').update(launcher).digest('hex') !== release.launcherSha256) {
+      const launcher = await download(releases + 'download/v' + release.version + '/MuseLauncher.exe', 4000000, this.request);
+      if (this.stopped) return;
+      if (launcher.length < 2 || launcher.readUInt16LE(0) !== 0x5a4d || createHash('sha256').update(launcher).digest('hex') !== release.launcherSha256) {
         throw Error('O launcher não passou na verificação.');
       }
       const cache = path.join(process.env.LOCALAPPDATA, 'MuseWindows', 'updates');
@@ -106,6 +125,10 @@ class MuseUpdater {
       dir = await fs.mkdtemp(path.join(cache, 'stage-'));
       const file = path.join(dir, 'MuseLauncher.exe');
       await fs.writeFile(file, launcher, { flag: 'wx' });
+      if (this.stopped) {
+        await fs.rm(dir, { recursive: true, force: true });
+        return;
+      }
       const args = ['--wait-for', String(process.pid)];
       if (this.workbench) args.push('--workbench', this.workbench);
       if (this.mcp) args.push('--mcp');
@@ -119,7 +142,7 @@ class MuseUpdater {
     } catch {
       if (dir) await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
       this.show('failed', release.version);
-    } finally { this.busy = false; }
+    } finally { this.installing = false; }
   }
 }
 
