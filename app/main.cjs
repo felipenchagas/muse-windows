@@ -56,6 +56,11 @@ function startBridge(cloud) {
     try {
       if (closing || wc.isDestroyed()) throw Error('O Muse está fechando.');
       const url = new URL(req.url || '/', 'http://127.0.0.1:' + bridgePort);
+      if (req.method === 'POST' && url.pathname === '/reload') {
+        wc.reload();
+        res.end(JSON.stringify({ok:true,reloaded:true}));
+        return;
+      }
       if (req.method === 'GET' && url.pathname === '/status') {
         res.end(JSON.stringify({ok:true, version:build, url:wc.getURL(), mode:'cloud', layout:'chat-only', loading:wc.isLoadingMainFrame()}));
         return;
@@ -137,6 +142,7 @@ async function start() {
       tray.setToolTip('Muse Windows · Empresarial Web');
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: 'Abrir Muse', click: activate },
+        { label: 'Recarregar Muse (F5)', click: () => { if (win && !win.isDestroyed()) win.webContents.reload(); } },
         { label: 'Recolher para a bandeja', click: hideToTray },
         { label: 'Atualizações do Muse', click: () => { activate(); updater.click(); } },
         { label: 'Versão ' + build, enabled: false },
@@ -150,6 +156,12 @@ async function start() {
     }
   }
   win.on('page-title-updated', event => event.preventDefault());
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && (input.key === 'F5' || ((input.control || input.meta) && input.key.toLowerCase() === 'r'))) {
+      event.preventDefault();
+      win.webContents.reload();
+    }
+  });
   const cloud = new MuseAuth(win,saveShare,root);
   cloud.share.set(Boolean(prefs.autoShare));
   const bridge = mcp ? startBridge(cloud) : null;
