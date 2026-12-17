@@ -34,13 +34,29 @@ function mountGlobe(encodedLand) {
   let host, frame, width = 0, height = 0, left = 0, top = 0, lastFrame = -100;
   let messageBounds = [];
   let measurePending = false;
+  function cornerRadius(value, width, height) {
+    const [horizontal, vertical = horizontal] = value.split(/\s+/);
+    const resolve = (part, size) => {
+      const number = parseFloat(part);
+      if (!Number.isFinite(number)) return 0;
+      return Math.max(0, part.endsWith('%') ? number * size / 100 : number);
+    };
+    return { x: resolve(horizontal, width), y: resolve(vertical, height) };
+  }
+
   function measureMessages() {
     measurePending = false;
     const selector = '.bg-chat-user-bubble, .bg-chat-agent-bubble, .bg-hatch-agent-bubble-bg, [data-hatch-single-approval]';
-    messageBounds = Array.from(host?.querySelectorAll(selector) || [], node => {
+    messageBounds = [];
+    for (const node of host?.querySelectorAll(selector) || []) {
       const rect = node.getBoundingClientRect();
-      return { x: rect.left - left - 5, y: rect.top - top - 5, w: rect.width + 10, h: rect.height + 10 };
-    }).filter(rect => rect.w > 18 && rect.h > 18 && rect.h < height * .72 && rect.y + rect.h > 0 && rect.y < height);
+      if (rect.width <= 18 || rect.height <= 18 || rect.height >= height * .72 ||
+          rect.right <= left || rect.left >= left + width || rect.bottom <= top || rect.top >= top + height) continue;
+      const style = getComputedStyle(node);
+      const radii = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius]
+        .map(value => cornerRadius(value, rect.width, rect.height));
+      messageBounds.push({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height, radii });
+    }
   }
   function place() {
     const editor = Array.from(document.querySelectorAll('textarea[aria-label="Mensagem"], textarea[aria-label="Message"], [contenteditable="true"][role="textbox"]'))
@@ -166,10 +182,12 @@ function mountGlobe(encodedLand) {
       context.fillStyle = '#9de6ffb3';
       context.fill();
     }
-    // Exclude message surfaces even when two of their bounds overlap.
+    // Mask the bubble itself, so the scene stays visible through the rounded corners.
     context.globalCompositeOperation = 'destination-out';
     context.fillStyle = '#000';
-    for (const rect of messageBounds) context.fillRect(rect.x, rect.y, rect.w, rect.h);
+    context.beginPath();
+    for (const { x, y, width, height, radii } of messageBounds) context.roundRect(x, y, width, height, radii);
+    context.fill();
     context.restore();
   }
 
