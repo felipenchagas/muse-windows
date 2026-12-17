@@ -35,11 +35,17 @@ function mountGlobe(encodedLand) {
   let messageBounds = [];
   let measurePending = false;
   function cornerRadius(value, width, height) {
-    const [horizontal, vertical = horizontal] = value.split(/\s+/);
+    // Chromium retains the percentage cap as min(22px, 60%) in the
+    // computed radius. Split the axes without splitting the function.
+    const [horizontal = '0px', vertical = horizontal] = value.match(/(?:[^\s()]+|\([^()]*\))+/g) || [];
     const resolve = (part, size) => {
-      const number = parseFloat(part);
-      if (!Number.isFinite(number)) return 0;
-      return Math.max(0, part.endsWith('%') ? number * size / 100 : number);
+      if (part.startsWith('min(') && part.endsWith(')')) {
+        return Math.min(...part.slice(4, -1).split(',').map(length => resolve(length.trim(), size)));
+      }
+      const length = part.match(/^(\d+(?:\.\d+)?)(px|%)$/);
+      if (!length) return 0;
+      const number = Number(length[1]);
+      return length[2] === '%' ? number * size / 100 : number;
     };
     return { x: resolve(horizontal, width), y: resolve(vertical, height) };
   }
