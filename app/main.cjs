@@ -48,6 +48,7 @@ function startBridge(cloud) {
   fs.mkdirSync(root,{recursive:true});
   if (key) fs.writeFileSync(path.join(root,'mcp.key'),key,{mode:0o600});
   const server = http.createServer(async (req,res) => {
+    if (req.url === "/revive-note") return receiveNote(req,res);
     if (key && (req.headers.origin || req.headers.host !== '127.0.0.1:47892' || req.headers.authorization !== 'Bearer ' + key)) {
       res.writeHead(403); res.end(); return;
     }
@@ -95,6 +96,7 @@ function startBridge(cloud) {
     }
   });
   server.on('error', err => console.error('MCP local indisponível',err.code));
+  const receiveNote=require('./revive-note.cjs').attach(server,wc,bridgePort,activate);
   server.listen(bridgePort,'127.0.0.1');
   return server;
 }

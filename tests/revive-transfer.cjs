@@ -1,0 +1,58 @@
+const {app,BrowserWindow,session}=require('electron');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const temp=fs.mkdtempSync(path.join(app.getPath('temp'),'muse-note-'));
+app.setPath('userData',temp);
+process.env.LOCALAPPDATA=temp;
+app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
+app.commandLine.appendSwitch('mute-audio');
+const wait=n=>new Promise(r=>setTimeout(r,n));
+setTimeout(()=>app.exit(2),30000);
+app.whenReady().then(async()=>{
+ const ses=session.fromPartition('mock');
+ ses.protocol.handle('https',()=>new Response('<html><body>test</body></html>',{headers:{'Content-Type':'text/html'}}));
+ const win=new BrowserWindow({show:false,webPreferences:{session:ses,backgroundThrottling:false}});
+ const wc=win.webContents;
+ await wc.loadURL('https://muse.ai/');
+ const port=47892;
+ const server=http.createServer((req,res)=>handler(req,res));
+ const handler=require('../app/revive-note.cjs').attach(server,wc,port,()=>{});
+ await new Promise(r=>server.listen(port,'127.0.0.1',r));
+ assert.equal((await fetch('http://127.0.0.1:'+port+'/revive-note',{method:'POST'})).status,403);
+ const {preview}=require(path.resolve(process.argv[2],'desktop/muse-preview.cjs'));
+ let sent=0,original;
+ const result=preview('Teste','Simulado','123@c.us',()=>true,async bytes=>{assert.equal(bytes.toString('latin1',0,4),'OggS');original=bytes;sent++;return true;});
+ const view=BrowserWindow.getAllWindows().find(w=>w!==win);
+ view.on('show',()=>view.hide());
+ const run=code=>view.webContents.executeJavaScript(code);
+ await wait(600);
+ await run('document.querySelector("button").click()');
+ await wait(800);
+ console.log('armed',await wc.executeJavaScript('!!window.__reviveStop'));
+ await wc.executeJavaScript('('+async function(){
+   const ac=new AudioContext(),o=ac.createOscillator(),d=ac.createMediaStreamDestination();
+   o.connect(d);o.start();
+   const r=new MediaRecorder(d.stream);
+   const b=await new Promise(resolve=>{r.ondataavailable=e=>resolve(e.data);r.start();setTimeout(()=>r.stop(),1600);});
+   const audio=window.testAudio=new Audio(URL.createObjectURL(b));
+   await audio.play();
+ }+')()');
+ await wait(2800);
+ console.log(await run('document.querySelector("p").textContent'));
+ assert.equal(sent,0);
+ await run('document.querySelector("audio").play().then(()=>true)');
+ await wait(2500);
+ console.log(await run('document.querySelector("button").textContent'));
+ await run('document.querySelector("button").click()');
+ await result;
+ assert.equal(sent,1);
+ console.log('PASS local transfer, preview and mock send');
+ const receive=()=>require(path.resolve(process.argv[2],'desktop/muse-preview.cjs')).receive(AbortSignal.timeout(5000));
+ for(const mode of ['play','download']){
+  const pending=receive();
+  await wait(500);
+  await wc.executeJavaScript("(()=>{const url='data:audio/ogg;base64,"+original.toString('base64')+"';"+(mode==='play'?'window.sample=new Audio(url);window.sample.play()':"const a=document.createElement('a');a.href=url;a.download='voice.ogg';document.body.append(a);a.click()")+"})()");
+  assert.deepEqual(await pending,original);
+  console.log('PASS Ogg '+mode+' byte-for-byte');
+ }
+ app.exit(0);
+}).catch(e=>{console.error(e);app.exit(1)});
