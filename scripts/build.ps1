@@ -17,7 +17,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar a barra de título.' }
 $runtime=Get-Content -LiteralPath runtime.json -Raw | ConvertFrom-Json
 $pkg=Get-Content -LiteralPath app/package.json -Raw | ConvertFrom-Json
 $pkg.version=$Version
-$files=@('main.cjs','muse-auth.cjs','service-window.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css','muse-globe.cjs','muse-land.bin','muse-updater.cjs','update-preload.cjs')
+$files=@('main.cjs','muse-auth.cjs','service-window.cjs','voice-note.cjs','ogg-opus.cjs','muse-chat.cjs','share-controller.cjs','share-target.cjs','muse-mcp-server.cjs','muse-icon.ico','muse-theme.css','muse-globe.cjs','muse-land.bin','muse-updater.cjs','update-preload.cjs')
 foreach ($file in $files) {
     if ($file.EndsWith('.cjs')) {
         node --check (Join-Path 'app' $file)

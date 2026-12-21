@@ -109,6 +109,7 @@ async function start() {
     skipTaskbar:false,
     webPreferences:{...webPreferences, preload:path.join(__dirname, 'update-preload.cjs')}
   });
+  if (!process.env.MUSE_LOCAL_VOICE_HOST) require('./voice-note.cjs').attachNote(win,dialog);
   let captionTimer;
   function applyCaptionColor() {
     if (process.platform !== 'win32') return;

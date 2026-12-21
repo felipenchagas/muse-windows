@@ -1,0 +1,32 @@
+const {app,BrowserWindow,session}=require('electron');
+const path=require('node:path'),fs=require('node:fs');
+app.setPath('userData',path.join(app.getPath('temp'),'muse-test-'+process.pid));
+app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
+const wait=n=>new Promise(r=>setTimeout(r,n));
+app.whenReady().then(async()=>{
+ const ses=session.fromPartition('mock');
+ ses.protocol.handle('https',()=>new Response('<html><body>test</body></html>',{headers:{'Content-Type':'text/html'}}));
+ const win=new BrowserWindow({show:false,webPreferences:{session:ses,backgroundThrottling:false}});
+ const wc=win.webContents, file=path.join(app.getPath('temp'),'test-'+process.pid+'.ogg');
+ const dialog={showMessageBoxSync(w,o){console.log(o.message);return 1},showSaveDialogSync(){return file}};
+ require('../app/voice-note.cjs').attachNote(win,dialog);
+ await wc.loadURL('https://muse.ai/');
+ const press=()=>wc.emit('before-input-event',{preventDefault(){}},{key:'F8',control:true,shift:true,type:'keyDown'});
+ press();await wait(300);
+ await wc.executeJavaScript('('+async function(){
+ const a=new RTCPeerConnection({iceServers:[]}),b=new RTCPeerConnection({iceServers:[]});
+ const ctx=new AudioContext(),tone=ctx.createOscillator(),out=ctx.createMediaStreamDestination();
+ window.test=[a,b,ctx,tone,out];
+ tone.connect(out);tone.start();await ctx.resume();
+ a.onicecandidate=e=>{if(e.candidate)b.addIceCandidate(e.candidate)};
+ b.onicecandidate=e=>{if(e.candidate)a.addIceCandidate(e.candidate)};
+ b.addTrack(out.stream.getAudioTracks()[0],out.stream);
+ await b.setLocalDescription(await b.createOffer());await a.setRemoteDescription(b.localDescription);
+ await a.setLocalDescription(await a.createAnswer());await b.setRemoteDescription(a.localDescription);
+ }+')()',true);
+ await wait(900);press();await wait(1400);press();await wait(600);
+ const bytes=fs.readFileSync(file);
+ if(bytes.length<500||!bytes.includes(Buffer.from('OpusHead')))throw Error('ogg');
+ fs.unlinkSync(file);console.log('PASS',bytes.length);app.exit(0);
+}).catch(e=>{console.error(e);app.exit(1)});
+setTimeout(()=>app.exit(2),15000);
