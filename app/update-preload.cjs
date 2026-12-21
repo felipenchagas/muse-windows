@@ -151,3 +151,44 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
     window.addEventListener('pagehide', event => { if (!event.persisted) observer.disconnect(); });
   }, { once: true });
 }
+
+// The wide drawer and the narrow rail are mounted independently by the web app.
+if (process.isMainFrame && location.origin === 'https://muse.ai') {
+  window.addEventListener('DOMContentLoaded',()=>{
+    let frame;
+    const marked=new Set();
+    function scan(){
+      frame=0;
+      const next=new Map(),seen=new Set();
+      for(const x of [12,56,92,145,205]){
+        for(const y of [.27,.72]){
+          for(const node of document.elementsFromPoint(x,innerHeight*y)){
+            if(seen.has(node)||node===document.body||node===document.documentElement)continue;
+            seen.add(node);
+            const r=node.getBoundingClientRect();
+            if(r.left < -2||r.left>110||r.width<43||r.width>410||r.height<innerHeight*.68||
+               node.closest('[role=dialog],dialog,#hatch-chat-scroll,[data-message-author-role]')||
+               node.querySelector('#hatch-chat-scroll,[data-message-author-role],textarea[aria-label="Mensagem"]'))continue;
+            if(!node.querySelector('button,[role=button],a[href],input')&&!node.matches('aside,nav,[role=navigation]'))continue;
+            const kind=r.width<=105?'rail':'drawer';
+            next.set(node,kind);
+          }
+        }
+      }
+      for(const node of marked)if(!next.has(node)){node.removeAttribute('data-muse-panel');marked.delete(node);}
+      for(const [node,kind] of next){
+        if(node.dataset.musePanel!==kind)node.dataset.musePanel=kind;
+        marked.add(node);
+      }
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(scan);}
+    const observer=new MutationObserver(entries=>{
+      if(entries.some(e=>!e.target.closest?.('#hatch-chat-scroll,[data-message-author-role]')))schedule();
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded','data-state','hidden']});
+    window.addEventListener('resize',schedule);
+    document.addEventListener('transitionend',e=>{if(['width','transform','translate','max-width'].includes(e.propertyName))schedule();});
+    document.addEventListener('click',()=>setTimeout(schedule,350),true);
+    schedule();
+  },{once:true});
+}

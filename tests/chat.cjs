@@ -23,3 +23,30 @@ test('Restringe o bloqueio aos caminhos do instalador oficial',()=>{
   assert.equal(officialAppDownload('https://muse.ai/conversation'),false);
   assert.equal(officialAppDownload('https://github.com/felipenchagas/muse-windows/releases/latest/download/MuseLauncher.exe'),false);
 });
+
+test('provider login is allowed only in isolated service popups including initial about:blank',()=>{
+  const {MuseAuth}=require('../app/muse-auth.cjs');
+  const {EventEmitter}=require('node:events');
+  const wc=()=>Object.assign(new EventEmitter(),{setWindowOpenHandler(fn){this.open=fn;}});
+  const main=wc(),child=wc(),owner={};
+  const auth=Object.assign(Object.create(MuseAuth.prototype),{owner,popups:new Set()});
+  auth.attach(main);
+  const allow=main.open({url:'about:blank'});
+  assert.equal(allow.action,'allow');
+  assert.equal(allow.overrideBrowserWindowOptions.webPreferences.sandbox,true);
+  assert.equal(allow.overrideBrowserWindowOptions.webPreferences.nodeIntegration,false);
+  const popup=Object.assign(new EventEmitter(),{webContents:child,setMenu(){}});
+  main.emit('did-create-window',popup);
+  const blocked=(target,url)=>{let stop=false;target.emit('will-navigate',{preventDefault(){stop=true}},url);return stop;};
+  for(const url of ['https://accounts.google.com/o/oauth2/v2/auth','https://login.microsoftonline.com/common/oauth2','https://www.notion.so/login']){
+    assert.equal(blocked(main,url),true);
+    assert.equal(blocked(child,url),false);
+    assert.equal(main.open({url}).action,'allow');
+  }
+  assert.equal(blocked(child,'https://muse.ai/callback'),false);
+  for(const url of ['javascript:void(0)','file:///C:/test','https://accounts.google.com.invalid','http://accounts.google.com','https://muse.ai/download-app']){
+    assert.equal(main.open({url}).action,'deny');
+  }
+  popup.emit('closed');
+  assert.equal(auth.popups.size,0);
+});

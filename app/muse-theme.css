@@ -117,3 +117,34 @@ html #muse-desktop-globe {
   mix-blend-mode: screen;
   mask-image: linear-gradient(transparent 2%, black 14%, black 80%, transparent 96%);
 }
+
+/* The service renders some navigation surfaces with literal gray backgrounds. */
+html body [data-muse-panel] {
+  color: #e7eefc !important;
+  background: linear-gradient(175deg,#122342 0%,#0d1934 40%,#0a132a 100%) !important;
+  border-color: #253855 !important;
+  scrollbar-color: #36547a transparent;
+}
+html body [data-muse-panel="rail"] {
+  background: linear-gradient(180deg,#0d1c39,#080f23 85%) !important;
+  box-shadow: inset -1px 0 #658dd332;
+}
+html body [data-muse-panel] :is(button,[role="button"],a[href]){
+  transition: background-color .14s ease,color .14s ease;
+}
+html body [data-muse-panel] :is(button,[role="button"],a[href]):hover{
+  color:#fff !important;
+  background-color:#274375 !important;
+}
+html body [data-muse-panel] :is([aria-current="page"],[aria-selected="true"],[aria-pressed="true"],[data-state="active"]){
+  color:#f6fbff !important;
+  background:linear-gradient(110deg,#184876,#28376b) !important;
+  box-shadow:inset 3px 0 #60dbff,inset 0 0 0 1px #7bcaff35;
+}
+html body [data-muse-panel] :is(input[type=search],input[type=text],button[aria-label="Pesquisar"]){
+  background-color:#0a152e !important;
+  border-color:#45628d !important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body [data-muse-panel] :is(button,[role="button"],a[href]){transition:none}
+}

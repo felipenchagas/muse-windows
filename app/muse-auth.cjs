@@ -1,3 +1,4 @@
+const {serviceUrl,watchPopup}=require('./service-window.cjs');
 const { ShareController } = require('./share-controller.cjs');
 const { MuseChat } = require('./muse-chat.cjs');
 const { mountGlobe } = require('./muse-globe.cjs');
@@ -62,17 +63,24 @@ class MuseAuth {
     } catch {}
   }
 
-  attach(wc) {
-    wc.on('will-navigate', (event,url) => { if (!trusted(url) || officialAppDownload(url)) event.preventDefault(); });
-    wc.on('will-redirect', (event,url) => { if (officialAppDownload(url)) event.preventDefault(); });
-    wc.setWindowOpenHandler(({url}) => (trusted(url) && !officialAppDownload(url)) || url === 'about:blank'
-      ? {action:'allow', overrideBrowserWindowOptions:{width:620,height:800,parent:this.owner,autoHideMenuBar:true,webPreferences:{...webPreferences}}}
-      : {action:'deny'});
-    wc.on('did-create-window', popup => {
+  attach(wc, fail = null) {
+    const allowed=url=>!officialAppDownload(url)&&(trusted(url)||!!fail&&(url==='about:blank'||serviceUrl(url)));
+    wc.on('will-navigate', (event,url) => {
+      if(!allowed(url)){event.preventDefault();fail?.();}
+    });
+    wc.on('will-redirect', (event,url,_inPlace,main) => {
+      if(officialAppDownload(url)||(fail&&main!==false&&!allowed(url))){event.preventDefault();fail?.();}
+    });
+    wc.setWindowOpenHandler(({url}) => {
+      if(officialAppDownload(url)||!(trusted(url)||serviceUrl(url)||url==='about:blank'))return {action:'deny'};
+      return {action:'allow',overrideBrowserWindowOptions:{width:680,height:800,parent:this.owner,backgroundColor:'#0a1226',
+        autoHideMenuBar:true,webPreferences:{...webPreferences,webSecurity:true,allowRunningInsecureContent:false}}};
+    });
+    wc.on('did-create-window',popup=>{
       this.popups.add(popup);
       popup.setMenu(null);
-      this.attach(popup.webContents);
-      popup.on('closed', () => this.popups.delete(popup));
+      this.attach(popup.webContents,watchPopup(popup));
+      popup.on('closed',()=>this.popups.delete(popup));
     });
   }
 
