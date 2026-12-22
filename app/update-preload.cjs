@@ -1,6 +1,24 @@
 const { ipcRenderer } = require('electron');
 
 if (location.origin === 'https://muse.ai' && process.isMainFrame) {
+  // Only observe composer availability while a notification is actually queued.
+  let retry, waiting=false;
+  function changed(){
+    if(!waiting||retry)return;
+    retry=setTimeout(()=>{retry=null;if(waiting)ipcRenderer.send('revive:available');},230);
+  }
+  const monitor=new MutationObserver(changed);
+  ipcRenderer.on('revive:waiting',(_,value)=>{
+    if(waiting===value)return;
+    waiting=value;
+    monitor.disconnect();
+    if(waiting&&document.body){
+      monitor.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-busy','disabled','aria-disabled','aria-label']});
+      changed();
+    }
+  });
+  document.addEventListener('input',changed,true);
+  document.addEventListener('focusout',changed,true);
   let state = { kind: 'idle' };
   let host, button, notice, anchor;
   let dismiss;

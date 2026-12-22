@@ -22,6 +22,14 @@ No chat, a seta na barra lateral busca no GitHub e instala uma versão nova quan
 
 **Auto-compartilhar** começa desligado. Ao ativá-lo, você autoriza a aprovação automática dos avisos reconhecidos de compartilhamento de informações com sites e publicação de Reels no Instagram. Deixe desligado se quiser confirmar cada pedido.
 
+## Respostas do Revive
+
+Com o Revive Messenger 0.9.26 ou superior, abra a conversa do Muse que deve receber os avisos e ligue **Revive** ao lado do avatar. Isso é independente de **Auto-compartilhar**. A conexão com a conta do WhatsApp continua exigindo autorização em Personalizar → Conexões no Revive. Pausar no Muse suspende também o acesso remoto do conector do Revive neste PC, mantendo a chave.
+
+Peça ao Muse uma leitura inicial das conversas desejadas e desative tarefas de consulta repetida para evitar duplicidade. Leituras e envios pelo Muse acompanham a conversa por 24 horas desde a última atividade da integração. Para parar de acompanhar um contato, peça uma leitura com `watch: false`. Não há necessidade de abrir a ponte de controle geral com `--mcp` para os avisos.
+
+Deixe os dois programas abertos. Chegando uma resposta, o Revive cria um aviso local com identificadores opacos da conversa e mensagem, tipo e horário. O Muse Windows agrupa avisos e envia um pedido automático no chat vinculado, para o Muse consultar a mensagem pelo conector autorizado. Isso usa a sua conta do Muse na nuvem. Rascunhos e troca de página adiam o envio. Avisos pendentes vencem em dez minutos. **Confira** indica que o aplicativo não confirmou o envio. Não há nova tentativa automática depois de uma tentativa incerta. O aplicativo não inicia ligações do WhatsApp.
+
 ## Integração opcional com MCP
 
 O chat funciona sem Node.js instalado. Para integração com agentes, abra o launcher com o argumento `--mcp` depois de fechar o Muse. A ponte local atende apenas em 127.0.0.1 na porta 47892, com uma chave aleatória gerada a cada abertura nesse modo. A integração pode ler mensagens visíveis e enviar texto para a conversa atual. Habilite somente para agentes de confiança.

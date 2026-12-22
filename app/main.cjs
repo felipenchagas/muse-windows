@@ -167,6 +167,24 @@ async function start() {
   });
   const cloud = new MuseAuth(win,saveShare,root);
   cloud.share.set(Boolean(prefs.autoShare));
+  const {createInbox,deliver}=require('./revive-inbox.cjs');
+  const page=win.webContents;
+  const inbox=cloud.share.inbox=createInbox({
+    root:process.env.LOCALAPPDATA,
+    url:()=>page.isDestroyed()?'':page.getURL(),
+    send:(text,claim,here)=>deliver(page,cloud.chat,text,claim,here),
+    changed:state=>{
+      if(!page.isDestroyed()&&page.getURL().startsWith('https://muse.ai/'))
+        page.send('revive:waiting',state.enabled&&state.hint==='Na fila');
+    }
+  });
+  inbox.start();
+  page.on('did-finish-load',()=>inbox.wake());
+  page.on('did-navigate-in-page',()=>inbox.wake());
+  win.on('focus',()=>inbox.wake());
+  ipcMain.on('revive:available',event=>{
+    if(event.sender===page&&event.senderFrame===page.mainFrame&&page.getURL().startsWith('https://muse.ai/')&&inbox.state().hint==='Na fila')inbox.wake();
+  });
   const bridge = mcp ? startBridge(cloud) : null;
   if (ipcMain) {
     ipcMain.on('muse-update:click', event => {
@@ -184,6 +202,7 @@ async function start() {
     updater.stop();
     tray?.destroy();
     tray = null;
+    inbox.close();
     bridge?.close();
     cloud.close().catch(() => {}).finally(() => win.destroy());
   });

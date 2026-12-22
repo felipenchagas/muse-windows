@@ -7,6 +7,9 @@
 !runtime.json
 !app/
 !app/main.cjs
+!app/revive-inbox.cjs
+!tests/inbox.cjs
+!tests/revive-live.cjs
 !app/muse-auth.cjs
 !app/muse-chat.cjs
 !app/share-controller.cjs
