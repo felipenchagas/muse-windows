@@ -231,6 +231,47 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
     panelStyle.replaceSync('html[data-muse-document-open] #muse-auto-share-control{display:none!important}');
     document.adoptedStyleSheets.push(panelStyle);
     let editor, timer, frame;
+    // The web client replaces the right panel with a compact Muse avatar.
+    const reopen = document.createElement('button');
+    reopen.type = 'button';
+    reopen.textContent = 'Abrir painel';
+    reopen.style.cssText = 'position:fixed;right:24px;top:64px;z-index:2147483643;background:#142647;border:1px solid #416293;border-radius:12px;padding:8px 14px;font:600 13px system-ui;color:#dbedff;cursor:pointer;display:none';
+    document.body.append(reopen);
+    let restoreUntil = 0, retry;
+    function avatar() {
+      const controls = new Set();
+      for (const y of [32,55,76]) {
+        for (const node of document.elementsFromPoint(innerWidth/2,y)) {
+          const button = node.closest('button,[role="button"]');
+          if (button) controls.add(button);
+        }
+      }
+      for (const el of controls) {
+        if (el.closest('#hatch-chat-scroll,[data-message-author-role],dialog,[role="dialog"],nav')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < 0 || r.top > 110 || !r.width || r.width > 155 || r.height > 110 ||
+            Math.abs(r.left+r.width/2-innerWidth/2)>100) continue;
+        if ([el.ariaLabel,el.title,el.innerText,el.querySelector('img')?.alt].some(t=>t?.trim()==='Muse')) return el;
+      }
+    }
+    function panel(open) {
+      clearTimeout(retry);
+      if (open) {
+        restoreUntil = 0;
+        reopen.style.display = 'none';
+        return;
+      }
+      const target = avatar();
+      if (target && restoreUntil > Date.now()) {
+        restoreUntil = 0;
+        target.click();
+        retry = setTimeout(schedule,450);
+        return;
+      }
+      if (restoreUntil > Date.now()) retry = setTimeout(schedule,150);
+      reopen.style.display = target ? 'block' : 'none';
+    }
+    reopen.addEventListener('click', e=>{if(e.isTrusted && !editor) avatar()?.click();});
     function reset() {
       clearTimeout(timer);
       label.textContent = 'Copiar prompt';
@@ -245,7 +286,9 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
           (el.matches('.ProseMirror,.tiptap,[data-lexical-editor]') || r.height >= 140 || el.querySelector('h1,h2'));
       });
       document.documentElement.toggleAttribute('data-muse-document-open', !!next);
+      if (editor && !next && innerWidth >= 1120) restoreUntil = Date.now()+2500;
       if (editor !== next) { editor = next; reset(); }
+      panel(!!editor);
       if (!editor) { host.style.display = 'none'; return; }
       const r = editor.getBoundingClientRect();
       const first = editor.firstElementChild?.getBoundingClientRect() || r;
