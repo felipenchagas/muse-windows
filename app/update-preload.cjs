@@ -210,3 +210,68 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
     schedule();
   },{once:true});
 }
+
+// Keep the copy action outside the editable document and its undo history.
+if (process.isMainFrame && location.origin === 'https://muse.ai') {
+  window.addEventListener('DOMContentLoaded', () => {
+    const host = document.createElement('div');
+    host.id = 'muse-document-copy';
+    host.style.cssText = 'position:fixed;z-index:2147483644;display:none';
+    const root = host.attachShadow({mode:'closed'});
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('button{display:flex;align-items:center;gap:7px;border-radius:11px;padding:7px 12px;border:1px solid #416293;background:#142647;color:#dbedff;font:600 13px/16px system-ui;cursor:pointer}button:hover,button:focus-visible{background:#213c65;border-color:#72daff}button.done{color:#88ffd4;border-color:#48cead}');
+    root.adoptedStyleSheets = [sheet];
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg><span aria-live="polite"></span>';
+    const label = copy.lastElementChild;
+    root.append(copy);
+    document.body.append(host);
+    let editor, timer, frame;
+    function reset() {
+      clearTimeout(timer);
+      label.textContent = 'Copiar prompt';
+      copy.classList.remove('done');
+    }
+    function layout() {
+      frame = 0;
+      const next = [...document.querySelectorAll('.ProseMirror,.tiptap,[data-lexical-editor],[contenteditable="true"],[contenteditable="plaintext-only"]')].find(el => {
+        if (el.closest('#hatch-chat-scroll,[data-message-author-role],form,[aria-label="Mensagem"],[aria-label="Message"]')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 220 && r.right > 0 && r.bottom > 0 && r.top < innerHeight &&
+          (el.matches('.ProseMirror,.tiptap,[data-lexical-editor]') || r.height >= 140 || el.querySelector('h1,h2'));
+      });
+      if (editor !== next) { editor = next; reset(); }
+      if (!editor) { host.style.display = 'none'; return; }
+      const r = editor.getBoundingClientRect();
+      const first = editor.firstElementChild?.getBoundingClientRect() || r;
+      const left = Math.max(8, first.left);
+      const top = first.top - 54;
+      host.style.left = left + 'px';
+      host.style.top = top + 'px';
+      host.style.display = top >= 36 && top < innerHeight - 32 && left < innerWidth - 150 ? 'block' : 'none';
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(layout); }
+    copy.addEventListener('mousedown', e => e.preventDefault());
+    copy.addEventListener('click', async e => {
+      if (!e.isTrusted || !editor?.isConnected) return;
+      const target = editor;
+      const text = target.innerText.trim();
+      try {
+        if (!text) throw Error();
+        await navigator.clipboard.writeText(text);
+        if (target !== editor) return;
+        copy.classList.add('done');
+        label.textContent = 'Copiado!';
+      } catch {
+        label.textContent = text ? 'Tentar novamente' : 'Sem texto';
+      }
+      clearTimeout(timer);
+      timer = setTimeout(reset, 2000);
+    });
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['contenteditable','hidden']});
+    window.addEventListener('resize', schedule);
+    document.addEventListener('scroll', schedule, true);
+    layout();
+  }, {once:true});
+}
