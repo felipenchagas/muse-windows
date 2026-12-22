@@ -227,6 +227,9 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
     const label = copy.lastElementChild;
     root.append(copy);
     document.body.append(host);
+    const panelStyle = new CSSStyleSheet();
+    panelStyle.replaceSync('html[data-muse-document-open] #muse-auto-share-control{display:none!important}');
+    document.adoptedStyleSheets.push(panelStyle);
     let editor, timer, frame;
     function reset() {
       clearTimeout(timer);
@@ -238,9 +241,10 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
       const next = [...document.querySelectorAll('.ProseMirror,.tiptap,[data-lexical-editor],[contenteditable="true"],[contenteditable="plaintext-only"]')].find(el => {
         if (el.closest('#hatch-chat-scroll,[data-message-author-role],form,[aria-label="Mensagem"],[aria-label="Message"]')) return false;
         const r = el.getBoundingClientRect();
-        return r.width >= 220 && r.right > 0 && r.bottom > 0 && r.top < innerHeight &&
+        return r.width >= 220 && r.right > 0 && r.left < innerWidth && el.checkVisibility({visibilityProperty:true}) &&
           (el.matches('.ProseMirror,.tiptap,[data-lexical-editor]') || r.height >= 140 || el.querySelector('h1,h2'));
       });
+      document.documentElement.toggleAttribute('data-muse-document-open', !!next);
       if (editor !== next) { editor = next; reset(); }
       if (!editor) { host.style.display = 'none'; return; }
       const r = editor.getBoundingClientRect();
