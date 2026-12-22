@@ -26,6 +26,21 @@ function officialAppDownload(value) {
   } catch { return false; }
 }
 
+// Meta wraps outbound chat links in an HTTPS tracking URL. Keep its redirect
+// in the browser, outside the isolated service login window.
+function browserLink(value, popup) {
+  let u;
+  try { u = new URL(value); } catch { return ''; }
+  if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password ||
+      u.hostname.endsWith('.invalid') || officialAppDownload(value) || u.href.length > 2048) return '';
+  if (['l.meta.ai','l.facebook.com','l.instagram.com'].includes(u.hostname)) {
+    return u.protocol === 'https:' && !u.port ? u.href : '';
+  }
+  if (popup || trusted(value) || serviceUrl(value)) return '';
+  if (u.protocol === 'http:' && (trusted('https:'+u.href.slice(5)) || serviceUrl('https:'+u.href.slice(5)))) return '';
+  return u.href;
+}
+
 class MuseAuth {
   constructor(owner, onShareChange, profileRoot) {
     this.owner = owner;
@@ -64,14 +79,31 @@ class MuseAuth {
   }
 
   attach(wc, fail = null) {
+    const external = url => {
+      if (!fail && wc.getURL && !/^https:\/\/(www\.)?muse\.ai\//i.test(wc.getURL())) return false;
+      const target = browserLink(url, !!fail);
+      if (!target) return false;
+      const open = this.openExternal || (href => require('electron').shell.openExternal(href));
+      open(target).then(() => {
+        if (fail && !wc.isDestroyed()) wc.close();
+      }).catch(() => {
+        if (!this.owner.isDestroyed()) require('electron').dialog.showMessageBox(this.owner, {
+          type:'warning', title:'Muse Windows', message:'Não foi possível abrir o navegador padrão.',
+          detail:'Confira o navegador padrão nas configurações do Windows.', buttons:['OK']
+        });
+      });
+      return true;
+    };
     const allowed=url=>!officialAppDownload(url)&&(trusted(url)||!!fail&&(url==='about:blank'||serviceUrl(url)));
     wc.on('will-navigate', (event,url) => {
+      if (external(url)) { event.preventDefault(); return; }
       if(!allowed(url)){event.preventDefault();fail?.();}
     });
     wc.on('will-redirect', (event,url,_inPlace,main) => {
       if(officialAppDownload(url)||(fail&&main!==false&&!allowed(url))){event.preventDefault();fail?.();}
     });
     wc.setWindowOpenHandler(({url}) => {
+      if (external(url)) return {action:'deny'};
       if(officialAppDownload(url)||!(trusted(url)||serviceUrl(url)||url==='about:blank'))return {action:'deny'};
       return {action:'allow',overrideBrowserWindowOptions:{width:680,height:800,parent:this.owner,backgroundColor:'#0a1226',
         autoHideMenuBar:true,webPreferences:{...webPreferences,webSecurity:true,allowRunningInsecureContent:false}}};

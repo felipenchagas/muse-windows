@@ -50,3 +50,22 @@ test('provider login is allowed only in isolated service popups including initia
   popup.emit('closed');
   assert.equal(auth.popups.size,0);
 });
+
+test('chat links open once in browser, while service login remains isolated', async () => {
+  const { MuseAuth } = require('../app/muse-auth.cjs');
+  const { EventEmitter } = require('node:events');
+  const wc = Object.assign(new EventEmitter(), {setWindowOpenHandler(fn){this.open=fn;}});
+  const opened=[];
+  const auth=Object.assign(Object.create(MuseAuth.prototype),{owner:{},openExternal:async u=>opened.push(u)});
+  auth.attach(wc);
+  const trade='https://www.pathofexile.com/trade2/search/poe2/Standard/abc?x=1&y=2';
+  const wrapper='https://l.meta.ai/?u='+encodeURIComponent(trade)+'&h=example';
+  assert.equal(wc.open({url:wrapper}).action,'deny');
+  let stopped=false;
+  wc.emit('will-navigate',{preventDefault(){stopped=true;}},trade);
+  assert.ok(stopped);
+  for (const url of ['javascript:void(0)','file:///test','data:text/html,x','https://user:pass@example.org','https://muse.ai/download-app'])
+    assert.equal(wc.open({url}).action,'deny');
+  assert.equal(wc.open({url:'https://accounts.google.com/o/oauth2/auth'}).action,'allow');
+  assert.deepEqual(opened,[wrapper,trade]);
+});
