@@ -26,9 +26,9 @@ internal static class MuseWindowStyle {
         if (GetWindowThreadProcessId(window, out foundProcess) == 0 || foundProcess != expectedProcess)
             return 1;
         // Windows 11 supports these attributes. Older Windows retains its native dark caption.
-        SetColor(window, CaptionColor, 0x090f22);
-        SetColor(window, CaptionTextColor, 0xeef5ff);
-        SetColor(window, BorderColor, 0x243958);
+        SetColor(window, CaptionColor, 0x000000);
+        SetColor(window, CaptionTextColor, 0xfafafa);
+        SetColor(window, BorderColor, 0x3b3b40);
         return 0;
     }
 }

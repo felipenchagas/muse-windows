@@ -15,11 +15,11 @@ function updateControl(initial, override, status, errorHint, integration) {
       :host{all:initial;color-scheme:dark}
       .bar{display:flex;align-items:center;gap:10px}
       button{display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;
-        color:#edf5ff;background:#111d37;border:1px solid #375783;border-radius:16px;
-        padding:8px 12px;box-shadow:0 5px 20px #03081d80;font:600 13px/17px "Segoe UI Variable Text","Segoe UI",sans-serif;
+        color:#fafafa;background:#19191b;border:1px solid #58585f;border-radius:16px;
+        padding:8px 12px;box-shadow:0 5px 20px #00000080;font:600 13px/17px "Segoe UI Variable Text","Segoe UI",sans-serif;
         user-select:none;transition:background .15s,border-color .15s,box-shadow .15s}
-      button:hover{background:#182b4b;border-color:#659ee0}
-      button:focus-visible{outline:2px solid #77dfff;outline-offset:3px}
+      button:hover{background:#232326;border-color:#dedee4}
+      button:focus-visible{outline:2px solid #dedee4;outline-offset:3px}
       .reload-btn{padding:10px 13px;gap:8px;min-height:48px;box-sizing:border-box}
       .reload-btn svg{width:15px;height:15px;flex-shrink:0;transition:transform .35s ease}
       .reload-btn:hover svg{transform:rotate(90deg)}
@@ -27,13 +27,13 @@ function updateControl(initial, override, status, errorHint, integration) {
       .reload-btn[data-alert=true]{background:#2b1f12;border-color:#f59e0b;color:#fde68a;box-shadow:0 0 14px #f59e0b55;animation:muse-pulse 1.8s ease-in-out infinite}
       .reload-btn[data-alert=true]:hover{background:#3b2916;border-color:#fbbf24}
       .share-btn{gap:14px}
-      small{display:block;color:#b8c9e4;font:400 11.5px/15px "Segoe UI Variable Text","Segoe UI",sans-serif}
-      i{display:block;width:38px;height:22px;background:#43577a;border-radius:12px;transition:background .16s}
+      small{display:block;color:#c1c1c6;font:400 11.5px/15px "Segoe UI Variable Text","Segoe UI",sans-serif}
+      i{display:block;width:38px;height:22px;background:#58585f;border-radius:12px;transition:background .16s}
       i::after{content:"";display:block;width:16px;height:16px;margin:3px;border-radius:50%;
         background:white;box-shadow:0 1px 3px #0004;transition:transform .18s ease-out}
-      [aria-checked=true] i{background:linear-gradient(118deg,#6249e2,#237ec8);box-shadow:0 0 10px #69d9ff42}
+      [aria-checked=true] i{background:linear-gradient(118deg,#74747a,#74747a);box-shadow:0 0 10px #ffffff42}
       [aria-checked=true] i::after{transform:translateX(16px)}
-      [aria-checked=true] small{color:#83e6ff}
+      [aria-checked=true] small{color:#dedee4}
       .bar{gap:6px;align-items:center}
       .bar button{font-size:12px;padding:6px 10px;gap:8px;line-height:15px;border-radius:13px}
       .bar .reload-btn{min-height:36px;padding:10px}
@@ -45,7 +45,7 @@ function updateControl(initial, override, status, errorHint, integration) {
       .short{display:none}
       .switches{display:flex;gap:6px}
       .bar.docked .switches{position:fixed;flex-direction:column;gap:7px;width:99px}
-      .docked .switches button{width:100%;justify-content:space-between;gap:3px;padding:7px 6px;font-size:11.5px;background-color:#111f3de8}
+      .docked .switches button{width:100%;justify-content:space-between;gap:3px;padding:7px 6px;font-size:11.5px;background-color:#19191be8}
       .docked .switches button{display:grid;grid-template-columns:1fr 30px;grid-template-rows:16px 18px;gap:4px 0;padding:7px 6px;border-radius:14px}
       .docked .switches span{display:contents}
       .docked .short,.docked .revive-btn b{display:block;grid-column:1/-1;white-space:nowrap;font:600 10.25px/16px "Segoe UI",sans-serif;letter-spacing:-.25px}

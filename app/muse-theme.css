@@ -4,109 +4,107 @@ html body,
 html .light,
 html .dark {
   color-scheme: dark !important;
-  --bg-primary: #090f22 !important;
-  --bg-secondary: #0d1630 !important;
-  --wash: #0b1329 !important;
+  --bg-primary: #000000 !important;
+  --bg-secondary: #0b0b0c !important;
+  --wash: #0b0b0c !important;
   --chat-background: var(--bg-primary) !important;
-  --fill-primary: #12213f !important;
-  --fill-secondary: #152546 !important;
-  --fill-primary-elevated: #1a2e51 !important;
-  --fill-secondary-elevated: #1b2b4d !important;
-  --fill-secondary-elevated-sidebar: #1a2e53 !important;
-  --fill-secondary-elevated-hover: #243d67 !important;
-  --fill-secondary-elevated-pressed: #2d4979 !important;
-  --fill-tertiary: #243858 !important;
-  --fill-task-banner: #172649 !important;
-  --fill-divider: #2b4269 !important;
-  --fill-highlight: #6197f41a !important;
-  --fill-blur-thick: #152240f5 !important;
-  --fill-dialog: #142240 !important;
-  --fill-code-block: #0b172c !important;
-  --hatch-agent-bubble-bg: #142344 !important;
-  --chat-agent-bubble: #142344 !important;
+  --fill-primary: #121213 !important;
+  --fill-secondary: #19191b !important;
+  --fill-primary-elevated: #232326 !important;
+  --fill-secondary-elevated: #232326 !important;
+  --fill-secondary-elevated-sidebar: #232326 !important;
+  --fill-secondary-elevated-hover: #303034 !important;
+  --fill-secondary-elevated-pressed: #3b3b40 !important;
+  --fill-tertiary: #303034 !important;
+  --fill-task-banner: #232326 !important;
+  --fill-divider: #3b3b40 !important;
+  --fill-highlight: #ffffff1a !important;
+  --fill-blur-thick: #19191bf5 !important;
+  --fill-dialog: #19191b !important;
+  --fill-code-block: #121213 !important;
+  --hatch-agent-bubble-bg: #19191b !important;
+  --chat-agent-bubble: #19191b !important;
   --chat-agent-text: var(--text-primary) !important;
-  --chat-user-bubble: #3545a1 !important;
-  --chat-user-text: #f6faff !important;
-  --text-primary: #eef5ff !important;
+  --chat-user-bubble: #48484e !important;
+  --chat-user-text: #fafafa !important;
+  --text-primary: #fafafa !important;
   --icon-primary: var(--text-primary) !important;
-  --text-secondary: #b8c9e4 !important;
+  --text-secondary: #c1c1c6 !important;
   --icon-secondary: var(--text-secondary) !important;
-  --text-secondary-emphasized: #c9d9f2 !important;
+  --text-secondary-emphasized: #d5d5d9 !important;
   --icon-secondary-emphasized: var(--text-secondary-emphasized) !important;
-  --text-tertiary: #9aaecd !important;
+  --text-tertiary: #acacb2 !important;
   --icon-tertiary: var(--text-tertiary) !important;
-  --text-quaternary: #8297ba !important;
+  --text-quaternary: #95959e !important;
   --icon-quaternary: var(--text-quaternary) !important;
-  --accent-dark: #72deff !important;
-  --text-primary-link: #81e3ff !important;
+  --accent-dark: #dedee4 !important;
+  --text-primary-link: #ffdcb0 !important;
   --icon-primary-link: var(--text-primary-link) !important;
-  --fill-blue: #304aaf !important;
-  --text-on-accent: #f7fbff !important;
-  --fill-inverted: #e8f3ff !important;
-  --text-on-inverted: #111a35 !important;
-  --hatch-primary-action-background: #324cb7 !important;
+  --fill-blue: #58585f !important;
+  --text-on-accent: #fafafa !important;
+  --fill-inverted: #eaeaec !important;
+  --text-on-inverted: #101011 !important;
+  --hatch-primary-action-background: #58585f !important;
   --hatch-primary-action-foreground: #fff !important;
-  --hatch-accent: #77dfff !important;
-  --hatch-accent-hover: #aceeff !important;
-  --hatch-accent-muted: #89aaff !important;
-  --hatch-accent-bg: #5dbdff21 !important;
-  --hatch-accent-border: #76c6ff53 !important;
-  --hatch-accent-btn-bg: #4966c637 !important;
-  --hatch-accent-btn-bg-hover: #6b76ef55 !important;
-  --hatch-accent-btn-border: #7f97f766 !important;
-  --hatch-accent-caret: #7beaff !important;
-  --hatch-accent-gradient-start: #49dcff !important;
-  --hatch-accent-gradient-end: #8562fe !important;
-  --scroll-thumb: #526a99 !important;
+  --hatch-accent: #dedee4 !important;
+  --hatch-accent-hover: #dedee4 !important;
+  --hatch-accent-muted: #dedee4 !important;
+  --hatch-accent-bg: #ffffff21 !important;
+  --hatch-accent-border: #ffffff53 !important;
+  --hatch-accent-btn-bg: #ffffff37 !important;
+  --hatch-accent-btn-bg-hover: #ffffff55 !important;
+  --hatch-accent-btn-border: #ffffff66 !important;
+  --hatch-accent-caret: #dedee4 !important;
+  --hatch-accent-gradient-start: #dedee4 !important;
+  --hatch-accent-gradient-end: #dedee4 !important;
+  --scroll-thumb: #74747a !important;
 }
 
 html .dark-elevated,
 html .light-elevated {
-  --bg-primary: #111d38 !important;
-  --bg-secondary: #121f3d !important;
-  --fill-primary: #19294b !important;
-  --fill-secondary: #1b2b4d !important;
+  --bg-primary: #121213 !important;
+  --bg-secondary: #19191b !important;
+  --fill-primary: #232326 !important;
+  --fill-secondary: #232326 !important;
 }
 
 html body {
-  accent-color: #655bf3;
-  scrollbar-color: #405681 #0a1125;
+  accent-color: #74747a;
+  scrollbar-color: #48484e #0b0b0c;
 }
 
 html body,
 html main.bg-bg-primary,
 html [role="main"].bg-bg-primary {
-  background-color: #090f22 !important;
-  background-image:
-    radial-gradient(ellipse at 74% 0%, #2374e736 0%, transparent 51%),
-    radial-gradient(ellipse at 100% 87%, #6946d327 0%, transparent 49%) !important;
+  background-color: #000000 !important;
+  background-image: none !important;
 }
 
 html :is(.bg-chat-user-bubble, [data-message-author-role="user"].bg-fill-blue) {
-  background-color: #3545a1 !important;
-  background-image: linear-gradient(118deg, #234c9f, #4734a3) !important;
-  box-shadow: inset 0 0 0 1px #8faeff44, 0 5px 19px #03081c45;
+  background-color: #48484e !important;
+  background-image: linear-gradient(118deg, #3b3b40, #48484e) !important;
+  box-shadow: inset 0 0 0 1px #ffffff44, 0 5px 19px #00000045;
 }
 
 html :is(.bg-chat-agent-bubble, .bg-hatch-agent-bubble-bg) {
-  box-shadow: inset 0 0 0 1px #5787cd31;
+  box-shadow: inset 0 0 0 1px #ffffff31;
 }
 
 html :is(button.bg-fill-blue, button.bg-hatch-primary-action-background):enabled {
-  background-image: linear-gradient(113deg, #244cae, #513aaf) !important;
+  background-image: linear-gradient(113deg, #58585f, #58585f) !important;
 }
 
 html :is(form, [data-muse-composer]):has([contenteditable="true"][role="textbox"]):focus-within {
-  caret-color: #7beaff;
+  caret-color: #dedee4;
 }
 
 html :is(button, a, [role="button"], [role="textbox"], textarea, input):focus-visible {
-  outline-color: #77dfff !important;
+  outline-color: #dedee4 !important;
 }
 
 html ::selection {
   color: #fff !important;
-  background-color: #4944ac !important;
+  background-color: #58585f !important;
 }
 
 html #muse-desktop-globe {
@@ -120,30 +118,30 @@ html #muse-desktop-globe {
 
 /* The service renders some navigation surfaces with literal gray backgrounds. */
 html body [data-muse-panel] {
-  color: #e7eefc !important;
-  background: linear-gradient(175deg,#122342 0%,#0d1934 40%,#0a132a 100%) !important;
-  border-color: #253855 !important;
-  scrollbar-color: #36547a transparent;
+  color: #eaeaec !important;
+  background: linear-gradient(175deg,#19191b 0%,#121213 40%,#0b0b0c 100%) !important;
+  border-color: #3b3b40 !important;
+  scrollbar-color: #48484e transparent;
 }
 html body [data-muse-panel="rail"] {
-  background: linear-gradient(180deg,#0d1c39,#080f23 85%) !important;
-  box-shadow: inset -1px 0 #658dd332;
+  background: linear-gradient(180deg,#121213,#0b0b0c 85%) !important;
+  box-shadow: inset -1px 0 #ffffff32;
 }
 html body [data-muse-panel] :is(button,[role="button"],a[href]){
   transition: background-color .14s ease,color .14s ease;
 }
 html body [data-muse-panel] :is(button,[role="button"],a[href]):hover{
   color:#fff !important;
-  background-color:#274375 !important;
+  background-color:#303034 !important;
 }
 html body [data-muse-panel] :is([aria-current="page"],[aria-selected="true"],[aria-pressed="true"],[data-state="active"]){
-  color:#f6fbff !important;
-  background:linear-gradient(110deg,#184876,#28376b) !important;
-  box-shadow:inset 3px 0 #60dbff,inset 0 0 0 1px #7bcaff35;
+  color:#fafafa !important;
+  background:linear-gradient(110deg,#303034,#3b3b40) !important;
+  box-shadow:inset 3px 0 #dedee4,inset 0 0 0 1px #ffffff35;
 }
 html body [data-muse-panel] :is(input[type=search],input[type=text],button[aria-label="Pesquisar"]){
-  background-color:#0a152e !important;
-  border-color:#45628d !important;
+  background-color:#121213 !important;
+  border-color:#58585f !important;
 }
 @media(prefers-reduced-motion:reduce){
   html body [data-muse-panel] :is(button,[role="button"],a[href]){transition:none}

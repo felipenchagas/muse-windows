@@ -105,7 +105,7 @@ class MuseAuth {
     wc.setWindowOpenHandler(({url}) => {
       if (external(url)) return {action:'deny'};
       if(officialAppDownload(url)||!(trusted(url)||serviceUrl(url)||url==='about:blank'))return {action:'deny'};
-      return {action:'allow',overrideBrowserWindowOptions:{width:680,height:800,parent:this.owner,backgroundColor:'#0a1226',
+      return {action:'allow',overrideBrowserWindowOptions:{width:680,height:800,parent:this.owner,backgroundColor:'#000000',
         autoHideMenuBar:true,webPreferences:{...webPreferences,webSecurity:true,allowRunningInsecureContent:false}}};
     });
     wc.on('did-create-window',popup=>{

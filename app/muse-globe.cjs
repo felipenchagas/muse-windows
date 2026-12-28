@@ -138,18 +138,18 @@ function mountGlobe(encodedLand) {
     context.clearRect(0, 0, width, height);
     context.save();
     const glow = context.createRadialGradient(cx - radius * .2, cy - radius * .1, 10, cx, cy, radius * 1.48);
-    glow.addColorStop(0, '#214da17a');
-    glow.addColorStop(.6, '#5543b245');
-    glow.addColorStop(1, '#17214b00');
+    glow.addColorStop(0, '#ffffff15');
+    glow.addColorStop(.6, '#ffffff08');
+    glow.addColorStop(1, '#ffffff00');
     context.fillStyle = glow;
     context.fillRect(0, 0, width, height);
 
     context.beginPath();
     context.arc(cx, cy, radius, 0, Math.PI * 2);
-    context.strokeStyle = '#5999f26d';
+    context.strokeStyle = '#ededf04a';
     context.lineWidth = 1;
     context.stroke();
-    context.fillStyle = '#75bfff9c';
+    context.fillStyle = '#ffffff70';
     for (let index = 0; index < land.length; index++) {
       const [x, y, depth] = project(land[index]);
       if (depth < .06) continue;
@@ -166,11 +166,11 @@ function mountGlobe(encodedLand) {
         else context.moveTo(x, y);
         visible = true;
       }
-      context.strokeStyle = index % 2 ? '#9b8dff85' : '#6edfff85';
+      context.strokeStyle = index % 2 ? '#dddddf55' : '#dddddf55';
       context.stroke();
       const head = projected[Math.floor((time / 110 + index * 13) % projected.length)];
       if (head[2] > .05) {
-        context.fillStyle = '#87e8ff9a';
+        context.fillStyle = '#ffffff88';
         context.beginPath();
         context.arc(head[0], head[1], 2, 0, Math.PI * 2);
         context.fill();
@@ -181,11 +181,11 @@ function mountGlobe(encodedLand) {
       const pulse = 8 + 6 * (1 + Math.sin(time / 430));
       context.beginPath();
       context.arc(x, y, pulse, 0, Math.PI * 2);
-      context.strokeStyle = '#73dcff4d';
+      context.strokeStyle = '#eeeeee35';
       context.stroke();
       context.beginPath();
       context.arc(x, y, 3.5, 0, Math.PI * 2);
-      context.fillStyle = '#9de6ffb3';
+      context.fillStyle = '#ffffff88';
       context.fill();
     }
     // Mask the bubble itself, so the scene stays visible through the rounded corners.

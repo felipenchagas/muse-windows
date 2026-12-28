@@ -107,7 +107,7 @@ async function start() {
   const area = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
     width:Math.min(1320,area.width),height:Math.min(880,area.height),minWidth:900,minHeight:500,
-    title:`Muse Windows ${build} · Empresarial Web`,icon,backgroundColor:'#090f22',
+    title:`Muse Windows ${build} · Empresarial Web`,icon,backgroundColor:'#000000',
     skipTaskbar:false,
     webPreferences:{...webPreferences, preload:path.join(__dirname, 'update-preload.cjs')}
   });

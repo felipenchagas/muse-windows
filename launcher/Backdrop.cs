@@ -81,57 +81,57 @@ internal sealed class Backdrop : IDisposable {
             while(reader.BaseStream.Position<reader.BaseStream.Length)land.Add(Globe(reader.ReadInt16()/100.0,reader.ReadInt16()/100.0));
         for(int i=0;i<inks.Length;i++){
             double k=i/63.0;
-            inks[i]=new SolidBrush(Color.FromArgb(255,(int)(38+102*k),(int)(77+162*k),(int)(169+86*k)));
+            inks[i]=new SolidBrush(Color.FromArgb(255,(int)(65+185*k),(int)(65+185*k),(int)(68+187*k)));
         }
-        using(var g=Graphics.FromImage(haze)) Glow(g,64,64,124,124,0x35ceff,165);
+        using(var g=Graphics.FromImage(haze)) Glow(g,64,64,124,124,0xb0b0b0,165);
         using(var g=Graphics.FromImage(sky)){
             g.SmoothingMode=SmoothingMode.AntiAlias;
-            g.Clear(C(0x070c1b));
-            Glow(g,620,170,940,740,0x133da7,125);
-            Glow(g,820,315,610,530,0x6028c6,80);
-            Glow(g,83,10,635,555,0x18316d,82);
-            Glow(g,520,107,410,372,0x107ff5,95);
+            g.Clear(C(0x000000));
+            Glow(g,620,170,940,740,0x454545,125);
+            Glow(g,820,315,610,530,0x515151,80);
+            Glow(g,83,10,635,555,0x353535,82);
+            Glow(g,520,107,410,372,0x777777,95);
             var rand=new Random(901);
             for(int i=0;i<590;i++) {
                 int x=rand.Next(Width),y=rand.Next(380);
                 if(x<330 && i%6!=0)continue;
                 int a=rand.Next(26,160);
-                using(var b=new SolidBrush(C(0xa3daff,a))) g.FillEllipse(b,x,y,a>135?1.6f:1,a>135?1.6f:1);
+                using(var b=new SolidBrush(C(0xd3d3d3,a))) g.FillEllipse(b,x,y,a>135?1.6f:1,a>135?1.6f:1);
             }
             for(int i=85;i>=0;i--) {
                 float rr=R+i;
-                using(var b=new SolidBrush(C(i<9?0x49dfff:0x226bff,(int)(64*Math.Exp(-i/11.0)))))
+                using(var b=new SolidBrush(C(i<9?0xbfbfbf:0x727272,(int)(64*Math.Exp(-i/11.0)))))
                     g.FillEllipse(b,CX-rr,CY-rr,rr*2,rr*2);
             }
-            using(var b=new LinearGradientBrush(new PointF(CX-R,CY-R),new PointF(CX+R,CY+R),C(0x0e53a1),C(0x030723)))
+            using(var b=new LinearGradientBrush(new PointF(CX-R,CY-R),new PointF(CX+R,CY+R),C(0x4f4f4f),C(0x0b0b0b)))
                 g.FillEllipse(b,CX-R,CY-R,R*2,R*2);
             var clip=g.Save();
             g.SetClip(new RectangleF(CX-R,CY-R,R*2,R*2));
             using(var circle=new GraphicsPath()){
                 circle.AddEllipse(CX-R,CY-R,R*2,R*2);g.SetClip(circle);
-                Glow(g,652,226,484,456,0x030722,234);
-                Glow(g,680,343,270,277,0x4b15ce,123);
-                Glow(g,507,67,214,164,0x1da3ff,122);
+                Glow(g,652,226,484,456,0x0b0b0b,234);
+                Glow(g,680,343,270,277,0x424242,123);
+                Glow(g,507,67,214,164,0x919191,122);
             }
             g.Restore(clip);
-            using(var p=new Pen(C(0x78dfff,175),1.2f))g.DrawEllipse(p,CX-R,CY-R,R*2,R*2);
+            using(var p=new Pen(C(0xcbcbcb,175),1.2f))g.DrawEllipse(p,CX-R,CY-R,R*2,R*2);
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("brand.png"))
             using(var logo=Image.FromStream(stream)) {
                 g.InterpolationMode=InterpolationMode.HighQualityBicubic;
                 g.DrawImage(logo,new Rectangle(44,29,35,38),0,0,55,60,GraphicsUnit.Pixel);
             }
-            Text(g,"Empresarial Web",92,34,20,0xe8f4ff,"Segoe UI Semibold");
-            Text(g,"Muse",37,117,85,0xf6f9ff,"Segoe UI Semibold");
-            Text(g,"para Windows",45,223,25,0xb3c3e1);
-            using(var b=new LinearGradientBrush(new Point(47,279),new Point(123,279),C(0x4ae4ff),C(0x8562fe)))
+            Text(g,"Empresarial Web",92,34,20,0xf3f3f3,"Segoe UI Semibold");
+            Text(g,"Muse",37,117,85,0xf9f9f9,"Segoe UI Semibold");
+            Text(g,"para Windows",45,223,25,0xc4c4c4);
+            using(var b=new LinearGradientBrush(new Point(47,279),new Point(123,279),C(0xc2c2c2),C(0x858585)))
             using(var p=new Pen(b,3)){p.StartCap=p.EndCap=LineCap.Round;g.DrawLine(p,47,279,122,279);}
-            using(var b=new SolidBrush(C(0x080e20,228)))g.FillRectangle(b,0,366,Width,98);
-            using(var p=new Pen(C(0x7e9fff,58)))g.DrawLine(p,0,366,Width,366);
+            using(var b=new SolidBrush(C(0x101010,228)))g.FillRectangle(b,0,366,Width,98);
+            using(var p=new Pen(C(0xa7a7a7,58)))g.DrawLine(p,0,366,Width,366);
         }
     }
 
     void Grid(Graphics g) {
-        using (var p=new Pen(C(0x88cfff,32),.75f)) {
+        using (var p=new Pen(C(0xc5c5c5,32),.75f)) {
             for(int row=0;row<18;row++){
                 ScreenPoint last=new ScreenPoint();
                 for(int i=0;i<=96;i++){
@@ -147,7 +147,7 @@ internal sealed class Backdrop : IDisposable {
             var a=cities[edges[j,0]];var b=cities[edges[j,1]];
             if(Project(a).z<0 && Project(b).z<0)continue;
             double progress=(time*(.23+.027*(j%4))+j*.312)%1;
-            int tint=j%3==1?0xbca6ff:0x68e8ff;
+            int tint=j%3==1?0xbbbbbb:0xcccccc;
             var last=Project(a);
             using(var line=new Pen(C(tint,130),1.15f)){
                 for(int i=1;i<=64;i++){
@@ -156,7 +156,7 @@ internal sealed class Backdrop : IDisposable {
                         g.DrawLine(line,last.p,now.p);
                         double behind=progress-i/64.0;
                         if(behind>0 && behind<.19)
-                          using(var tail=new Pen(C(0xf2ffff,(int)(250*(1-behind/.19))),2))g.DrawLine(tail,last.p,now.p);
+                          using(var tail=new Pen(C(0xfcfcfc,(int)(250*(1-behind/.19))),2))g.DrawLine(tail,last.p,now.p);
                     }
                     last=now;
                 }
@@ -169,16 +169,16 @@ internal sealed class Backdrop : IDisposable {
             var q=point.p;
             double wave=(time*.53+i*.17)%1;
             float r=5+(float)wave*12;
-            using(var p=new Pen(C(0x62eaff,(int)(180*(1-wave))),1.25f))g.DrawEllipse(p,q.X-r,q.Y-r,2*r,2*r);
+            using(var p=new Pen(C(0xcccccc,(int)(180*(1-wave))),1.25f))g.DrawEllipse(p,q.X-r,q.Y-r,2*r,2*r);
             Beacon(g,q,i==0?4.2f:3,i==0?35:19);
         }
         var curitiba=Project(cities[0]);
         if(curitiba.z>.44) {
             float x=curitiba.p.X-45,y=curitiba.p.Y+15;
             using(var shape=Round(x,y,90,26,8))
-            using(var bg=new SolidBrush(C(0x081833,232)))
-            using(var border=new Pen(C(0x60e8ff,145))) {g.FillPath(bg,shape);g.DrawPath(border,shape);}
-            Text(g,"Curitiba",x+21,y+4,13,0xc4f8ff,"Segoe UI Semibold");
+            using(var bg=new SolidBrush(C(0x191919,232)))
+            using(var border=new Pen(C(0xcacaca,145))) {g.FillPath(bg,shape);g.DrawPath(border,shape);}
+            Text(g,"Curitiba",x+21,y+4,13,0xececec,"Segoe UI Semibold");
         }
     }
     void Beacon(Graphics g,PointF q,float radius,float glow) {
@@ -204,16 +204,16 @@ internal sealed class Backdrop : IDisposable {
         }
         Routes(g,time);
         g.Restore(clip);
-        if(hover>0)using(var h=new SolidBrush(C(hover==2?0xe44562:0x4b669a,176)))g.FillEllipse(h,hover==2?792:748,12,32,32);
-        using(var p=new Pen(C(0xc2cde6),1.5f)){
+        if(hover>0)using(var h=new SolidBrush(C(hover==2?0xe44562:0x686868,176)))g.FillEllipse(h,hover==2?792:748,12,32,32);
+        using(var p=new Pen(C(0xcecece),1.5f)){
             g.DrawLine(p,758,29,770,29);g.DrawLine(p,803,23,813,33);g.DrawLine(p,813,23,803,33);
         }
-        Text(g,version,46,301,14,0x92acf0,"Segoe UI Semibold");
-        Text(g,status,43,388,16,0xe8efff,"Segoe UI Semibold");
-        if(percent>=0)Text(g,percent+"%",796,387,17,0x7beaff,"Segoe UI Semibold",true);
+        Text(g,version,46,301,14,0xb1b1b1,"Segoe UI Semibold");
+        Text(g,status,43,388,16,0xf0f0f0,"Segoe UI Semibold");
+        if(percent>=0)Text(g,percent+"%",796,387,17,0xd2d2d2,"Segoe UI Semibold",true);
         using(var track=Round(44,425,752,6,3))
-        using(var ground=new SolidBrush(C(0x202e4c)))
-        using(var fill=new LinearGradientBrush(new Point(44,0),new Point(796,0),C(0x774dff),C(0x43f2ff))){
+        using(var ground=new SolidBrush(C(0x303030)))
+        using(var fill=new LinearGradientBrush(new Point(44,0),new Point(796,0),C(0x767676),C(0xc8c8c8))){
             g.FillPath(ground,track);
             var state=g.Save();g.SetClip(track);
             float pos=percent>=0 ? 752*percent/100f : (float)(930*((time*.64)%1)-178);
@@ -223,7 +223,7 @@ internal sealed class Backdrop : IDisposable {
             var tip=44+pos+(percent>=0?0:178);
             if(tip>=44 && tip<=796)g.DrawImage(haze,tip-16,416,32,24);
         }
-        using(var border=new Pen(C(0x92beff,91)))using(var outline=Round(0,0,Width-1,Height-1,20))g.DrawPath(border,outline);
+        using(var border=new Pen(C(0xbebebe,91)))using(var outline=Round(0,0,Width-1,Height-1,20))g.DrawPath(border,outline);
     }
     public void Dispose(){foreach(var b in inks)b.Dispose();haze.Dispose();sky.Dispose();}
     internal static void Preview() {

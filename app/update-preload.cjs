@@ -49,8 +49,8 @@ if (location.origin === 'https://muse.ai' && process.isMainFrame) {
     const styles = new CSSStyleSheet();
     styles.replaceSync(
       ':host{all:initial;color-scheme:dark}' +
-      'button{display:grid;place-items:center;position:relative;padding:0;width:100%;height:100%;border-radius:50%;border:1px solid transparent;color:#e6f0ff;background:#142345;cursor:pointer}' +
-      'button:hover{background:#253c68;border-color:#6cc8ee}button:focus-visible{outline:2px solid #71e1ff;outline-offset:2px}' +
+      'button{display:grid;place-items:center;position:relative;padding:0;width:100%;height:100%;border-radius:50%;border:1px solid transparent;color:#eaeaec;background:#19191b;cursor:pointer}' +
+      'button:hover{background:#303034;border-color:#dedee4}button:focus-visible{outline:2px solid #dedee4;outline-offset:2px}' +
       'button:disabled{cursor:wait}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
       '.available{color:#191200;background:#ffce46;border-color:#ffe38a;box-shadow:0 0 0 3px #ffce4630,0 0 18px #ffce4654}' +
       '.available:hover{color:#171100;background:#ffdd75;border-color:#fff0b6}.available .arrow{animation:bounce 1.1s ease-in-out infinite}' +
@@ -219,7 +219,7 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
     host.style.cssText = 'position:fixed;z-index:2147483644;display:none';
     const root = host.attachShadow({mode:'closed'});
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync('button{display:flex;align-items:center;gap:7px;border-radius:11px;padding:7px 12px;border:1px solid #416293;background:#142647;color:#dbedff;font:600 13px/16px system-ui;cursor:pointer}button:hover,button:focus-visible{background:#213c65;border-color:#72daff}button.done{color:#88ffd4;border-color:#48cead}');
+    sheet.replaceSync('button{display:flex;align-items:center;gap:7px;border-radius:11px;padding:7px 12px;border:1px solid #58585f;background:#19191b;color:#eaeaec;font:600 13px/16px system-ui;cursor:pointer}button:hover,button:focus-visible{background:#303034;border-color:#dedee4}button.done{color:#88ffd4;border-color:#48cead}');
     root.adoptedStyleSheets = [sheet];
     const copy = document.createElement('button');
     copy.type = 'button';
@@ -235,7 +235,7 @@ if (process.isMainFrame && location.origin === 'https://muse.ai') {
     const reopen = document.createElement('button');
     reopen.type = 'button';
     reopen.textContent = 'Abrir painel';
-    reopen.style.cssText = 'position:fixed;right:24px;top:64px;z-index:2147483643;background:#142647;border:1px solid #416293;border-radius:12px;padding:8px 14px;font:600 13px system-ui;color:#dbedff;cursor:pointer;display:none';
+    reopen.style.cssText = 'position:fixed;right:24px;top:64px;z-index:2147483643;background:#19191b;border:1px solid #58585f;border-radius:12px;padding:8px 14px;font:600 13px system-ui;color:#eaeaec;cursor:pointer;display:none';
     document.body.append(reopen);
     let restoreUntil = 0, retry;
     function avatar() {
